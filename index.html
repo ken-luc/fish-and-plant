@@ -52,7 +52,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #10b981;
         }
-        /* Animación suave de burbujas sutiles */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
@@ -604,7 +603,7 @@
     </section>
 
     <!-- =====================================================================
-         8. DIAGNÓSTICO VISUAL Y COMUNIDAD
+         8. DIAGNÓSTICO VISUAL Y COMUNIDAD (IMÁGENES ESTÁTICAS)
     ===================================================================== -->
     <section id="diagnostico" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -622,6 +621,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Caso 1 -->
             <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <!-- FOTO ESTÁTICA DIAGNÓSTICO 1 (Puedes cambiar src por "./img/diagnostico-1.jpg") -->
                 <img src="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=600&q=80" 
                      onerror="this.src='https://placehold.co/600x360/0d1f26/10b981?text=Huecos+en+Hojas'"
                      alt="Huecos en hojas por falta de potasio" class="w-full h-40 object-cover">
@@ -641,6 +641,7 @@
 
             <!-- Caso 2 -->
             <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <!-- FOTO ESTÁTICA DIAGNÓSTICO 2 (Puedes cambiar src por "./img/diagnostico-2.jpg") -->
                 <img src="https://images.unsplash.com/photo-1509914398892-963f53e6e2f1?auto=format&fit=crop&w=600&q=80" 
                      onerror="this.src='https://placehold.co/600x360/0d1f26/06b6d4?text=Raices+Debiles'"
                      alt="Plantas en grava inerte" class="w-full h-40 object-cover">
@@ -660,6 +661,7 @@
 
             <!-- Caso 3 -->
             <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <!-- FOTO ESTÁTICA DIAGNÓSTICO 3 (Puedes cambiar src por "./img/diagnostico-3.jpg") -->
                 <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=600&q=80" 
                      onerror="this.src='https://placehold.co/600x360/0d1f26/f43f5e?text=Punto+Blanco+Ich'"
                      alt="Punto blanco Ich" class="w-full h-40 object-cover">
@@ -679,6 +681,7 @@
 
             <!-- Caso 4 -->
             <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <!-- FOTO ESTÁTICA DIAGNÓSTICO 4 (Puedes cambiar src por "./img/diagnostico-4.jpg") -->
                 <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80" 
                      onerror="this.src='https://placehold.co/600x360/0d1f26/10b981?text=Agua+Blanquecina'"
                      alt="Agua blanquecina ciclado" class="w-full h-40 object-cover">
@@ -883,8 +886,11 @@
                             <span id="cloud-status-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">
                                 🟢 Nube Activa
                             </span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-[11px] font-bold">
+                                ☁️ Cloudinary Conectado
+                            </span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-0.5">Todo lo que edites aquí se guarda en la nube y se actualiza al instante para todos los clientes.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Todo lo que edites aquí se guarda en la nube y las fotos se optimizan automáticamente.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
@@ -953,9 +959,9 @@
                                 class="w-full px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-sm text-white"></textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-300 mb-1">Foto Principal (URL, Subir archivo o Pegar Ctrl+V aquí)</label>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Foto Principal (Subir a Cloudinary, URL o Pegar Ctrl+V)</label>
                             <div class="flex gap-2">
-                                <input type="text" id="prod-img-input" placeholder="https://... o pega imagen (Ctrl+V)"
+                                <input type="text" id="prod-img-input" placeholder="https://... o sube/pega una foto"
                                     onpaste="handleImagePaste(event, 'prod-img-input', 'prod-img-preview')"
                                     class="flex-1 px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white">
                                 <label class="px-3 py-2 rounded-xl bg-abyss hover:bg-abyssHover border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer shrink-0 flex items-center">
@@ -1023,7 +1029,7 @@
 
                     <!-- Fotos del banner -->
                     <div class="space-y-2">
-                        <label class="block text-xs font-semibold text-slate-300">Fotos del Banner (Puedes añadir varias — URL, Subir o Ctrl+V)</label>
+                        <label class="block text-xs font-semibold text-slate-300">Fotos del Banner (Se suben directo a Cloudinary — URL, Subir o Ctrl+V)</label>
                         <div class="flex gap-2">
                             <input type="text" id="banner-new-photo-input" placeholder="Pega URL o presiona Ctrl+V con una captura"
                                 onpaste="handleBannerPhotoPaste(event)"
@@ -1198,10 +1204,10 @@
                 </div>
 
                 <div class="bg-[#1a1116] border border-rose-500/30 rounded-2xl p-6 space-y-3 max-w-2xl">
-                    <h3 class="text-base font-extrabold text-rose-300">Restaurar Catálogo de Fábrica</h3>
-                    <p class="text-xs text-slate-300">Si deseas volver a los datos iniciales de ejemplo de FISH &amp; PLANT en la nube y en tu navegador, usa este botón.</p>
+                    <h3 class="text-base font-extrabold text-rose-300">Cargar Catálogo de Ejemplo (Opcional)</h3>
+                    <p class="text-xs text-slate-300">Si deseas cargar los 6 productos y 3 banners de muestra iniciales de FISH &amp; PLANT, usa este botón:</p>
                     <button onclick="restoreFactoryDefaults()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold text-xs">
-                        Restaurar Datos Iniciales
+                        Cargar Datos de Ejemplo
                     </button>
                 </div>
             </div>
@@ -1209,18 +1215,23 @@
     </div>
 
     <!-- =====================================================================
-         LÓGICA JAVASCRIPT COMPLETA (CON PUENTE EN VIVO A FIREBASE CLOUD)
+         LÓGICA JAVASCRIPT COMPLETA (CLOUDINARY + FIREBASE CLOUD)
     ===================================================================== -->
     <script>
-        const STORAGE_KEY = 'fish_and_plant_v3_data';
+        const STORAGE_KEY = 'fish_and_plant_v4_data';
         const DEFAULT_HERO_BG = 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=1920&q=80';
 
-        // Datos iniciales de fábrica
+        // Configuración Cloudinary del usuario
+        const CLOUDINARY_CLOUD_NAME = 'jvtrdrww';
+        const CLOUDINARY_UPLOAD_PRESET = 'fish_plant_web';
+        const CLOUDINARY_FOLDER = 'fish-and-plant';
+
+        // Datos iniciales de ejemplo (solo se cargan si se pulsa el botón opcional)
         const FACTORY_DATA = {
             settings: {
                 brandName: 'FISH & PLANT',
                 brandSubtitle: 'Acuariofilia & Paisajismo',
-                logoDataUrl: '', // vacío = usa ícono F&P por defecto
+                logoDataUrl: '',
                 heroTitle: 'Ecosistema Acuático, Peces Seleccionados y Fabricación a Medida',
                 heroSubtitle: 'Encuentra peces saludables por línea genética, plantas emergidas y sumergidas libres de algas, insumos de abonado exacto y urnas fabricadas a la medida de tu espacio.',
                 heroBgUrl: DEFAULT_HERO_BG,
@@ -1350,10 +1361,11 @@
             ]
         };
 
-        // Estado global de la aplicación
+        // Estado global de la aplicación (inicia limpio y sincroniza desde Firebase)
         let appData = loadAppData();
         let currentCategoryFilter = 'all';
         let tempBannerPhotos = [];
+        let activeUploadsCount = 0;
         window.currentAdminUser = null;
 
         // Datos del Configurador "Arma tu Acuario"
@@ -1446,16 +1458,26 @@
         function loadAppData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return JSON.parse(JSON.stringify(FACTORY_DATA));
+                if (!raw) {
+                    return {
+                        settings: { ...FACTORY_DATA.settings },
+                        banners: [],
+                        products: []
+                    };
+                }
                 const parsed = JSON.parse(raw);
                 return {
                     settings: { ...FACTORY_DATA.settings, ...(parsed.settings || {}) },
-                    banners: Array.isArray(parsed.banners) ? parsed.banners : FACTORY_DATA.banners,
-                    products: Array.isArray(parsed.products) ? parsed.products : FACTORY_DATA.products
+                    banners: Array.isArray(parsed.banners) ? parsed.banners : [],
+                    products: Array.isArray(parsed.products) ? parsed.products : []
                 };
             } catch (e) {
                 console.error('Error cargando caché local:', e);
-                return JSON.parse(JSON.stringify(FACTORY_DATA));
+                return {
+                    settings: { ...FACTORY_DATA.settings },
+                    banners: [],
+                    products: []
+                };
             }
         }
 
@@ -1584,7 +1606,7 @@
             });
 
             if (!filtered.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-abyssCard border border-abyssBorder rounded-3xl text-slate-400">No se encontraron especies o productos con ese filtro.</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-abyssCard border border-abyssBorder rounded-3xl text-slate-400">Aún no hay especies o productos publicados en esta categoría.</div>`;
                 return;
             }
 
@@ -2019,7 +2041,13 @@
 
             try {
                 if (window.firebaseBridge && window.firebaseBridge.login) {
-                    await window.firebaseBridge.login(email, password);
+                    const timeoutPromise = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('timeout')), 12000)
+                    );
+                    await Promise.race([
+                        window.firebaseBridge.login(email, password),
+                        timeoutPromise
+                    ]);
                     closeAdminAuth();
                     openAdminPanel();
                 } else {
@@ -2027,7 +2055,9 @@
                 }
             } catch (error) {
                 console.error('Error login:', error);
-                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                if (error.message === 'timeout') {
+                    errEl.textContent = 'La conexión tardó demasiado. Revisa tu internet e intenta de nuevo.';
+                } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
                     errEl.textContent = 'Correo o contraseña incorrectos.';
                 } else if (error.code === 'auth/too-many-requests') {
                     errEl.textContent = 'Demasiados intentos. Espera unos minutos.';
@@ -2093,7 +2123,7 @@
             document.getElementById(`admin-tab-btn-${tabName}`).className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-abyssCard text-emerald-400 border border-emerald-500/40';
         }
 
-        // --- Gestión Pestaña 3: Logo, Portada y Ubicación ---
+        // --- Gestión Pestaña 3: Logo, Portada y Ubicación (Subida directa a Cloudinary) ---
         function renderAdminLogoPreview() {
             const box = document.getElementById('admin-logo-preview-box');
             if (appData.settings.logoDataUrl) {
@@ -2103,28 +2133,31 @@
             }
         }
 
-        function handleLogoUpload(event) {
+        async function handleLogoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            compressImageFile(file, 260, 260, (dataUrl) => {
-                appData.settings.logoDataUrl = dataUrl;
+            const url = await processAndUploadImage(file, 320, 320);
+            if (url) {
+                appData.settings.logoDataUrl = url;
                 renderAdminLogoPreview();
-                showToast('🖼️ Logo cargado. Haz clic en "Guardar Identidad..." para publicar.', 'info');
-            });
+                showToast('☁️ Logo subido a Cloudinary. Pulsa "Guardar Identidad..." para publicar.', 'success');
+            }
+            event.target.value = '';
         }
 
-        function handleLogoPaste(event) {
+        async function handleLogoPaste(event) {
             const items = (event.clipboardData || event.originalEvent.clipboardData).items;
             for (const item of items) {
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 260, 260, (dataUrl) => {
-                        appData.settings.logoDataUrl = dataUrl;
+                    const url = await processAndUploadImage(blob, 320, 320);
+                    if (url) {
+                        appData.settings.logoDataUrl = url;
                         renderAdminLogoPreview();
-                        document.getElementById('cfg-logo-paste-input').value = 'Imagen pegada lista ✔';
-                        showToast('📋 Logo pegado desde portapapeles.', 'info');
-                    });
+                        document.getElementById('cfg-logo-paste-input').value = 'Logo subido a Cloudinary ✔';
+                        showToast('☁️ Logo subido a Cloudinary.', 'success');
+                    }
                     return;
                 }
             }
@@ -2137,27 +2170,30 @@
             showToast('Logo restaurado al ícono F&P.', 'info');
         }
 
-        function handleHeroBgUpload(event) {
+        async function handleHeroBgUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            compressImageFile(file, 1280, 720, (dataUrl) => {
-                document.getElementById('cfg-hero-bg-url').value = dataUrl;
-                document.getElementById('cfg-hero-bg-preview').src = dataUrl;
-                showToast('🖼️ Fondo de portada cargado.', 'info');
-            });
+            const url = await processAndUploadImage(file, 1440, 810);
+            if (url) {
+                document.getElementById('cfg-hero-bg-url').value = url;
+                document.getElementById('cfg-hero-bg-preview').src = url;
+                showToast('☁️ Fondo de portada subido a Cloudinary.', 'success');
+            }
+            event.target.value = '';
         }
 
-        function handleHeroBgPaste(event) {
+        async function handleHeroBgPaste(event) {
             const items = (event.clipboardData || event.originalEvent.clipboardData).items;
             for (const item of items) {
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 1280, 720, (dataUrl) => {
-                        document.getElementById('cfg-hero-bg-url').value = dataUrl;
-                        document.getElementById('cfg-hero-bg-preview').src = dataUrl;
-                        showToast('📋 Imagen de portada pegada.', 'info');
-                    });
+                    const url = await processAndUploadImage(blob, 1440, 810);
+                    if (url) {
+                        document.getElementById('cfg-hero-bg-url').value = url;
+                        document.getElementById('cfg-hero-bg-preview').src = url;
+                        showToast('☁️ Imagen de portada subida a Cloudinary.', 'success');
+                    }
                     return;
                 }
             }
@@ -2174,11 +2210,21 @@
         }
 
         async function saveIdentityAndLocation() {
+            if (activeUploadsCount > 0) {
+                showToast('⏳ Espera un momento a que termine de subir la imagen...', 'info');
+                return;
+            }
+            const heroUrl = document.getElementById('cfg-hero-bg-url').value.trim() || DEFAULT_HERO_BG;
+            if (heroUrl.startsWith('data:image/') || (appData.settings.logoDataUrl || '').startsWith('data:image/')) {
+                showToast('⚠️ Usa una imagen subida por el botón o un enlace URL válido (no Base64).', 'error');
+                return;
+            }
+
             appData.settings.brandName = document.getElementById('cfg-brand-name').value.trim() || 'FISH & PLANT';
             appData.settings.brandSubtitle = document.getElementById('cfg-brand-subtitle').value.trim() || 'Acuariofilia & Paisajismo';
             appData.settings.heroTitle = document.getElementById('cfg-hero-title').value.trim() || FACTORY_DATA.settings.heroTitle;
             appData.settings.heroSubtitle = document.getElementById('cfg-hero-subtitle').value.trim() || FACTORY_DATA.settings.heroSubtitle;
-            appData.settings.heroBgUrl = document.getElementById('cfg-hero-bg-url').value.trim() || DEFAULT_HERO_BG;
+            appData.settings.heroBgUrl = heroUrl;
             appData.settings.storeAddress = document.getElementById('cfg-store-address').value.trim() || FACTORY_DATA.settings.storeAddress;
             appData.settings.storeMapsUrl = document.getElementById('cfg-store-maps-url').value.trim() || 'https://maps.google.com';
 
@@ -2254,6 +2300,10 @@
         }
 
         async function saveProductFromForm() {
+            if (activeUploadsCount > 0) {
+                showToast('⏳ Espera un segundo a que termine de subir la foto...', 'info');
+                return;
+            }
             const name = document.getElementById('prod-name-input').value.trim();
             if (!name) {
                 showToast('⚠️ Ingresa el nombre de la especie o producto.', 'error');
@@ -2274,6 +2324,10 @@
 
             const editId = document.getElementById('edit-prod-id').value;
             const imgVal = document.getElementById('prod-img-input').value.trim() || 'https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT';
+            if (imgVal.startsWith('data:image/')) {
+                showToast('⚠️ Sube la foto usando el botón 📁 Subir para obtener un enlace ligero.', 'error');
+                return;
+            }
 
             const existingIdx = editId ? appData.products.findIndex(x => x.id === editId) : -1;
             const newObj = {
@@ -2364,32 +2418,39 @@
             const inp = document.getElementById('banner-new-photo-input');
             const url = inp.value.trim();
             if (!url) return;
+            if (url.startsWith('data:image/')) {
+                showToast('⚠️ Pega un enlace URL o usa el botón 📁 Subir Foto.', 'error');
+                return;
+            }
             tempBannerPhotos.push(url);
             inp.value = '';
             renderTempBannerPhotos();
         }
 
-        function handleBannerPhotosUpload(event) {
+        async function handleBannerPhotosUpload(event) {
             const files = Array.from(event.target.files || []);
-            files.forEach(file => {
-                compressImageFile(file, 750, 500, (dataUrl) => {
-                    tempBannerPhotos.push(dataUrl);
+            for (const file of files) {
+                const url = await processAndUploadImage(file, 1000, 700);
+                if (url) {
+                    tempBannerPhotos.push(url);
                     renderTempBannerPhotos();
-                });
-            });
+                }
+            }
+            event.target.value = '';
         }
 
-        function handleBannerPhotoPaste(event) {
+        async function handleBannerPhotoPaste(event) {
             const items = (event.clipboardData || event.originalEvent.clipboardData).items;
             for (const item of items) {
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 750, 500, (dataUrl) => {
-                        tempBannerPhotos.push(dataUrl);
+                    const url = await processAndUploadImage(blob, 1000, 700);
+                    if (url) {
+                        tempBannerPhotos.push(url);
                         renderTempBannerPhotos();
-                        showToast('📋 Foto añadida al banner.', 'info');
-                    });
+                        showToast('☁️ Foto subida a Cloudinary y añadida al banner.', 'success');
+                    }
                     return;
                 }
             }
@@ -2409,6 +2470,10 @@
         }
 
         async function saveBannerFromForm() {
+            if (activeUploadsCount > 0) {
+                showToast('⏳ Espera un segundo a que terminen de subir las fotos...', 'info');
+                return;
+            }
             const title = document.getElementById('banner-title-input').value.trim();
             if (!title) {
                 showToast('⚠️ Escribe un título para el banner.', 'error');
@@ -2508,64 +2573,108 @@
             if (window.firebaseBridge) {
                 await window.firebaseBridge.syncAllToCloud(appData);
             }
-            showToast('🔄 Datos iniciales restaurados en la nube.', 'info');
+            showToast('🔄 Datos de ejemplo cargados en la nube.', 'info');
         }
 
         // =====================================================================
-        // UTILIDADES DE IMAGEN (COMPRESIÓN CANVAS), WHATSAPP Y TOASTS
+        // UTILIDADES DE IMAGEN: COMPRESIÓN PREVIA + SUBIDA DIRECTA A CLOUDINARY
         // =====================================================================
-        function compressImageFile(file, maxW, maxH, callback) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxW || h > maxH) {
-                        const ratio = Math.min(maxW / w, maxH / h);
-                        w = Math.round(w * ratio);
-                        h = Math.round(h * ratio);
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.76));
+        function compressImageToBlob(file, maxW, maxH) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxW || h > maxH) {
+                            const ratio = Math.min(maxW / w, maxH / h);
+                            w = Math.round(w * ratio);
+                            h = Math.round(h * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        canvas.toBlob((blob) => {
+                            if (blob) resolve(blob);
+                            else reject(new Error('No se pudo comprimir la imagen'));
+                        }, 'image/jpeg', 0.82);
+                    };
+                    img.onerror = () => reject(new Error('Imagen no válida'));
+                    img.src = e.target.result;
                 };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function handleImageUpload(event, inputId, previewId) {
-            const file = event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, 750, 500, (dataUrl) => {
-                document.getElementById(inputId).value = dataUrl;
-                const prev = document.getElementById(previewId);
-                if (prev) {
-                    prev.src = dataUrl;
-                    prev.classList.remove('hidden');
-                }
+                reader.onerror = () => reject(new Error('Error leyendo el archivo'));
+                reader.readAsDataURL(file);
             });
         }
 
-        function handleImagePaste(event, inputId, previewId) {
+        async function processAndUploadImage(fileOrBlob, maxW = 1000, maxH = 700) {
+            activeUploadsCount++;
+            showToast('⏳ Subiendo foto a Cloudinary...', 'info');
+            try {
+                const compressedBlob = await compressImageToBlob(fileOrBlob, maxW, maxH);
+                const formData = new FormData();
+                formData.append('file', compressedBlob, 'fish_plant.jpg');
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+                formData.append('folder', CLOUDINARY_FOLDER);
+
+                const response = await fetch(
+                    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+                    { method: 'POST', body: formData }
+                );
+
+                const data = await response.json();
+                if (!response.ok || !data.secure_url) {
+                    const reason = data?.error?.message || 'Error en Cloudinary';
+                    throw new Error(reason);
+                }
+
+                // Entrega optimizada automática (WebP/AVIF y calidad inteligente)
+                const optimizedUrl = data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
+                return optimizedUrl;
+            } catch (err) {
+                console.error('Error subiendo a Cloudinary:', err);
+                showToast(`⚠️ Error subiendo foto: ${err.message}. Verifica que el preset sea Unsigned.`, 'error');
+                return null;
+            } finally {
+                activeUploadsCount = Math.max(0, activeUploadsCount - 1);
+            }
+        }
+
+        async function handleImageUpload(event, inputId, previewId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const url = await processAndUploadImage(file, 1000, 700);
+            if (url) {
+                document.getElementById(inputId).value = url;
+                const prev = document.getElementById(previewId);
+                if (prev) {
+                    prev.src = url;
+                    prev.classList.remove('hidden');
+                }
+                showToast('☁️ Foto subida a Cloudinary.', 'success');
+            }
+            event.target.value = '';
+        }
+
+        async function handleImagePaste(event, inputId, previewId) {
             const items = (event.clipboardData || event.originalEvent.clipboardData).items;
             for (const item of items) {
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 750, 500, (dataUrl) => {
-                        document.getElementById(inputId).value = dataUrl;
+                    const url = await processAndUploadImage(blob, 1000, 700);
+                    if (url) {
+                        document.getElementById(inputId).value = url;
                         const prev = document.getElementById(previewId);
                         if (prev) {
-                            prev.src = dataUrl;
+                            prev.src = url;
                             prev.classList.remove('hidden');
                         }
-                        showToast('📋 Imagen pegada y optimizada.', 'info');
-                    });
+                        showToast('☁️ Captura subida a Cloudinary.', 'success');
+                    }
                     return;
                 }
             }
@@ -2600,7 +2709,7 @@
             setTimeout(() => {
                 toast.style.opacity = '0';
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3400);
         }
 
         function escapeHtml(str) {
@@ -2645,34 +2754,18 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        let cloudInitialized = { config: false, banners: false, products: false };
-
         // Escucha estado de sesión de dueños
-        onAuthStateChanged(auth, async (user) => {
+        onAuthStateChanged(auth, (user) => {
             window.currentAdminUser = user;
             const badge = document.getElementById('cloud-status-badge');
             if (badge) {
                 badge.textContent = user ? `🟢 Nube Activa (${user.email})` : '⚪ Solo Lectura';
-            }
-            // Si el dueño inicia sesión y Firestore aún no tiene datos, sube el catálogo inicial automáticamente
-            if (user) {
-                try {
-                    const snapProds = await getDocs(collection(db, 'fp_products'));
-                    const snapBanners = await getDocs(collection(db, 'fp_banners'));
-                    if (snapProds.empty && snapBanners.empty) {
-                        await syncAllToCloud(appData);
-                        showToast('☁️ Catálogo inicial subido a la nube automáticamente.', 'success');
-                    }
-                } catch (e) {
-                    console.warn('Verificación inicial Firestore:', e);
-                }
             }
         });
 
         // Escucha en vivo: Configuración, Portada y Ubicación
         onSnapshot(doc(db, 'fp_config', 'main'), (snap) => {
             if (snap.exists()) {
-                cloudInitialized.config = true;
                 appData.settings = { ...FACTORY_DATA.settings, ...snap.data() };
                 saveAppData();
                 applyStoreIdentityAndLocation();
@@ -2682,33 +2775,27 @@
 
         // Escucha en vivo: Banners de Novedades y Ofertas
         onSnapshot(collection(db, 'fp_banners'), (snapshot) => {
-            if (!snapshot.empty || cloudInitialized.banners) {
-                cloudInitialized.banners = true;
-                const list = [];
-                snapshot.forEach(d => list.push(d.data()));
-                list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-                appData.banners = list;
-                saveAppData();
-                renderBanners();
-                if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
-                    renderAdminBannersList();
-                }
+            const list = [];
+            snapshot.forEach(d => list.push(d.data()));
+            list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+            appData.banners = list;
+            saveAppData();
+            renderBanners();
+            if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                renderAdminBannersList();
             }
         }, (err) => console.warn('Snapshot banners:', err));
 
         // Escucha en vivo: Catálogo de Especies y Precios
         onSnapshot(collection(db, 'fp_products'), (snapshot) => {
-            if (!snapshot.empty || cloudInitialized.products) {
-                cloudInitialized.products = true;
-                const list = [];
-                snapshot.forEach(d => list.push(d.data()));
-                list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-                appData.products = list;
-                saveAppData();
-                renderCatalog();
-                if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
-                    renderAdminProductsList();
-                }
+            const list = [];
+            snapshot.forEach(d => list.push(d.data()));
+            list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+            appData.products = list;
+            saveAppData();
+            renderCatalog();
+            if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                renderAdminProductsList();
             }
         }, (err) => console.warn('Snapshot products:', err));
 
