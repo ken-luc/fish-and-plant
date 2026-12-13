@@ -91,7 +91,7 @@
             <a href="#inicio" class="flex items-center gap-3.5 shrink-0 group py-1">
                 <div id="header-logo-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 p-0.5 shadow-lg shadow-emerald-500/20 flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105">
                     <div id="header-logo-inner" class="w-full h-full rounded-[14px] bg-[#071318]/20 flex items-center justify-center text-abyss font-extrabold text-lg tracking-tight">
-                        F&P
+                        F&amp;P
                     </div>
                 </div>
                 <div class="flex flex-col justify-center">
@@ -835,7 +835,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL 3: AUTENTICACIÓN PANEL DE DUEÑOS (PIN: 1234)
+         MODAL 3: AUTENTICACIÓN PANEL DE DUEÑOS (FIREBASE AUTH)
     ===================================================================== -->
     <div id="admin-auth-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-abyssCard border border-abyssBorder rounded-3xl max-w-sm w-full p-6 space-y-5 shadow-2xl">
@@ -846,13 +846,21 @@
                 </div>
                 <button onclick="closeAdminAuth()" class="text-slate-400 hover:text-white font-bold">✕</button>
             </div>
-            <p class="text-xs text-slate-400">Ingresa el PIN de administración para editar precios, especies, portada y ubicación.</p>
-            <div>
-                <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()"
-                    class="w-full text-center tracking-[0.5em] text-xl font-extrabold px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-white focus:outline-none focus:border-emerald-500">
-                <p id="admin-pin-error" class="hidden text-xs text-rose-400 mt-2 font-semibold">PIN incorrecto. Intenta nuevamente.</p>
+            <p class="text-xs text-slate-400">Inicia sesión con la cuenta de administración para editar precios, especies, portada y ubicación en vivo para todos.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Correo de Administrador</label>
+                    <input type="email" id="admin-email-input" value="duenos@fishandplant.com" placeholder="duenos@fishandplant.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
+                    <input type="password" id="admin-pin-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <p id="admin-pin-error" class="hidden text-xs text-rose-400 font-semibold">Correo o contraseña incorrectos.</p>
             </div>
-            <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm transition-all">
+            <button id="admin-login-submit-btn" onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm transition-all">
                 Ingresar al Panel
             </button>
         </div>
@@ -870,13 +878,23 @@
                         🔐
                     </div>
                     <div>
-                        <h2 id="admin-panel-heading" class="text-xl sm:text-2xl font-extrabold text-white">Panel de Administración — FISH &amp; PLANT</h2>
-                        <p class="text-xs text-slate-400">Edita especies, líneas, precios, portada, logo, ubicación y respaldo en tiempo real.</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="admin-panel-heading" class="text-xl sm:text-2xl font-extrabold text-white">Panel de Administración — FISH &amp; PLANT</h2>
+                            <span id="cloud-status-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">
+                                🟢 Nube Activa
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-0.5">Todo lo que edites aquí se guarda en la nube y se actualiza al instante para todos los clientes.</p>
                     </div>
                 </div>
-                <button onclick="closeAdminPanel()" class="px-4 py-2.5 rounded-xl bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-sm font-bold text-slate-200">
-                    ✕ Cerrar Panel
-                </button>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button onclick="logoutAdmin()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs sm:text-sm font-bold text-rose-300">
+                        Cerrar Sesión
+                    </button>
+                    <button onclick="closeAdminPanel()" class="px-4 py-2.5 rounded-xl bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-xs sm:text-sm font-bold text-slate-200">
+                        ✕ Cerrar Panel
+                    </button>
+                </div>
             </div>
 
             <!-- 4 Pestañas de Administración -->
@@ -964,7 +982,7 @@
 
                     <div class="pt-2 flex justify-end">
                         <button onclick="saveProductFromForm()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm">
-                            💾 Guardar Especie y Líneas
+                            💾 Guardar Especie y Líneas en la Nube
                         </button>
                     </div>
                 </div>
@@ -1036,7 +1054,7 @@
             </div>
 
             <!-- =================================================================
-                 PESTAÑA 3: IDENTIDAD, PORTADA Y UBICACIÓN (NUEVO APARTADO)
+                 PESTAÑA 3: IDENTIDAD, PORTADA Y UBICACIÓN
             ================================================================== -->
             <div id="admin-tab-identity" class="admin-tab-content hidden mt-6 space-y-6">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1171,9 +1189,17 @@
                     </button>
                 </div>
 
+                <div class="bg-abyssCard border border-cyan-500/30 rounded-2xl p-6 space-y-3 max-w-2xl">
+                    <h3 class="text-base font-extrabold text-cyan-300">☁️ Sincronización con la Nube (Firebase)</h3>
+                    <p class="text-xs text-slate-300">Todos los cambios se guardan automáticamente en la nube. Si deseas forzar la subida de todo el catálogo actual a Firestore, usa este botón:</p>
+                    <button onclick="syncAllNowToCloud()" class="px-5 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold text-xs">
+                        ☁️ Subir / Sincronizar Todo a Firestore Ahora
+                    </button>
+                </div>
+
                 <div class="bg-[#1a1116] border border-rose-500/30 rounded-2xl p-6 space-y-3 max-w-2xl">
                     <h3 class="text-base font-extrabold text-rose-300">Restaurar Catálogo de Fábrica</h3>
-                    <p class="text-xs text-slate-300">Si deseas volver a los datos iniciales de ejemplo de FISH &amp; PLANT, usa este botón.</p>
+                    <p class="text-xs text-slate-300">Si deseas volver a los datos iniciales de ejemplo de FISH &amp; PLANT en la nube y en tu navegador, usa este botón.</p>
                     <button onclick="restoreFactoryDefaults()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold text-xs">
                         Restaurar Datos Iniciales
                     </button>
@@ -1183,7 +1209,7 @@
     </div>
 
     <!-- =====================================================================
-         LÓGICA JAVASCRIPT COMPLETA Y PERSISTENCIA EN LOCALSTORAGE
+         LÓGICA JAVASCRIPT COMPLETA (CON PUENTE EN VIVO A FIREBASE CLOUD)
     ===================================================================== -->
     <script>
         const STORAGE_KEY = 'fish_and_plant_v3_data';
@@ -1328,6 +1354,7 @@
         let appData = loadAppData();
         let currentCategoryFilter = 'all';
         let tempBannerPhotos = [];
+        window.currentAdminUser = null;
 
         // Datos del Configurador "Arma tu Acuario"
         const BOSS_RULES = {
@@ -1414,21 +1441,20 @@
         };
 
         // =====================================================================
-        // PERSISTENCIA Y APLICACIÓN DE IDENTIDAD / PORTADA / UBICACIÓN
+        // PERSISTENCIA LOCAL (CACHÉ RÁPIDA) Y APLICACIÓN DE IDENTIDAD
         // =====================================================================
         function loadAppData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return JSON.parse(JSON.stringify(FACTORY_DATA));
                 const parsed = JSON.parse(raw);
-                // Merge seguro para asegurar campos nuevos
                 return {
                     settings: { ...FACTORY_DATA.settings, ...(parsed.settings || {}) },
                     banners: Array.isArray(parsed.banners) ? parsed.banners : FACTORY_DATA.banners,
                     products: Array.isArray(parsed.products) ? parsed.products : FACTORY_DATA.products
                 };
             } catch (e) {
-                console.error('Error cargando localStorage:', e);
+                console.error('Error cargando caché local:', e);
                 return JSON.parse(JSON.stringify(FACTORY_DATA));
             }
         }
@@ -1437,16 +1463,14 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
-                showToast('⚠️ Espacio lleno en navegador. Usa imágenes más ligeras.', 'error');
+                console.warn('Caché local llena, respaldado directamente en nube.');
             }
         }
 
         function applyStoreIdentityAndLocation() {
             const s = appData.settings;
-            // Título de página
             document.title = `${s.brandName} — ${s.brandSubtitle}`;
 
-            // Header Brand Name (resalta '&' si existe)
             const headerTitleEl = document.getElementById('header-brand-title');
             if (s.brandName.includes('&')) {
                 const parts = s.brandName.split('&');
@@ -1457,7 +1481,6 @@
             document.getElementById('header-brand-subtitle').textContent = s.brandSubtitle;
             document.getElementById('footer-brand-name').textContent = s.brandName;
 
-            // Header Logo (imagen subida o ícono F&P)
             const logoBox = document.getElementById('header-logo-box');
             if (s.logoDataUrl) {
                 logoBox.innerHTML = `<img src="${s.logoDataUrl}" alt="${escapeHtml(s.brandName)}" class="w-full h-full object-cover rounded-[14px]">`;
@@ -1465,13 +1488,11 @@
                 logoBox.innerHTML = `<div class="w-full h-full rounded-[14px] bg-[#071318]/20 flex items-center justify-center text-abyss font-extrabold text-lg tracking-tight">F&amp;P</div>`;
             }
 
-            // Portada (Hero)
             document.getElementById('hero-main-title').textContent = s.heroTitle;
             document.getElementById('hero-main-subtitle').textContent = s.heroSubtitle;
             const heroBg = document.getElementById('hero-bg-image');
             heroBg.src = s.heroBgUrl || DEFAULT_HERO_BG;
 
-            // Ubicación y Google Maps al final de la página y footer
             document.getElementById('store-location-text').textContent = s.storeAddress;
             document.getElementById('store-location-card-sub').textContent = s.storeAddress;
             const mapsUrl = s.storeMapsUrl || 'https://maps.google.com';
@@ -1725,7 +1746,10 @@
                 showToast('⚠️ Escribe qué especie o producto deseas encargar.', 'error');
                 return;
             }
-            const msg = `Hola ${appData.settings.brandName} ✈️ Quisiera cotizar un encargo A PEDIDO:\n• Producto/Especie: ${item}\n• Cantidad: ${qty}\n• Tamaño de mi acuario: ${tank}`;
+            const msg = `Hola ${appData.settings.brandName} ✈️ Quisiera cotizar un encargo A PEDIDO:
+• Producto/Especie: ${item}
+• Cantidad: ${qty}
+• Tamaño de mi acuario: ${tank}`;
             openDirectWhatsApp(msg);
         }
 
@@ -1870,7 +1894,6 @@
                 }
             });
 
-            // Render Alertas
             const alertsBox = document.getElementById('builder-alerts');
             if (alerts.length) {
                 alertsBox.innerHTML = alerts.map(a => `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">${a}</div>`).join('');
@@ -1878,13 +1901,11 @@
                 alertsBox.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs text-emerald-300 font-semibold">✅ Ecosistema 100% compatible y equilibrado.</div>`;
             }
 
-            // Render Litraje y Equipo
             document.getElementById('builder-liters').textContent = `${liters} Litros`;
             const watts = Math.max(25, Math.round(liters / 25) * 25);
             const flow = Math.max(200, liters * 5);
             document.getElementById('builder-gear-rec').textContent = `Filtro ${flow} L/h + Termostato ${watts}W`;
 
-            // Render Lista
             const listEl = document.getElementById('builder-summary-items');
             if (!items.length) {
                 listEl.innerHTML = `<li class="text-slate-400 italic text-xs">Selecciona peces o plantas para armar tu lista.</li>`;
@@ -1918,10 +1939,8 @@
             const silicone = document.getElementById('tank-silicone').value;
 
             const liters = (L * W * H) / 1000;
-            // Base + 2 frontales + 2 laterales
             const areaCm2 = (L * W) + 2 * (L * H) + 2 * (W * H);
 
-            // Cálculo estructural automático según altura (bloqueado en UI)
             let thicknessText = '5 mm (Seguro hasta 32 cm alto)';
             let thicknessMultiplier = 1.0;
 
@@ -1961,9 +1980,13 @@
         }
 
         // =====================================================================
-        // PANEL DE ADMINISTRACIÓN (4 PESTAÑAS)
+        // PANEL DE ADMINISTRACIÓN (AUTENTICACIÓN FIREBASE + 4 PESTAÑAS)
         // =====================================================================
         function openAdminAuth() {
+            if (window.currentAdminUser) {
+                openAdminPanel();
+                return;
+            }
             document.getElementById('admin-pin-input').value = '';
             document.getElementById('admin-pin-error').classList.add('hidden');
             const m = document.getElementById('admin-auth-modal');
@@ -1978,19 +2001,61 @@
             m.classList.remove('flex');
         }
 
-        function verifyAdminPin() {
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin === '4829') {
-                closeAdminAuth();
-                openAdminPanel();
-            } else {
-                document.getElementById('admin-pin-error').classList.remove('hidden');
+        async function verifyAdminPin() {
+            const email = document.getElementById('admin-email-input').value.trim();
+            const password = document.getElementById('admin-pin-input').value.trim();
+            const errEl = document.getElementById('admin-pin-error');
+            const btn = document.getElementById('admin-login-submit-btn');
+
+            if (!email || !password) {
+                errEl.textContent = 'Ingresa tu correo y contraseña.';
+                errEl.classList.remove('hidden');
+                return;
             }
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Conectando...';
+
+            try {
+                if (window.firebaseBridge && window.firebaseBridge.login) {
+                    await window.firebaseBridge.login(email, password);
+                    closeAdminAuth();
+                    openAdminPanel();
+                } else {
+                    throw new Error('Firebase no inicializado');
+                }
+            } catch (error) {
+                console.error('Error login:', error);
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                    errEl.textContent = 'Correo o contraseña incorrectos.';
+                } else if (error.code === 'auth/too-many-requests') {
+                    errEl.textContent = 'Demasiados intentos. Espera unos minutos.';
+                } else {
+                    errEl.textContent = 'No se pudo iniciar sesión. Verifica tu conexión.';
+                }
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Ingresar al Panel';
+            }
+        }
+
+        async function logoutAdmin() {
+            if (window.firebaseBridge && window.firebaseBridge.logout) {
+                await window.firebaseBridge.logout();
+            }
+            closeAdminPanel();
+            showToast('🔒 Sesión de administrador cerrada.', 'info');
         }
 
         function openAdminPanel() {
             document.getElementById('admin-panel-heading').textContent = `Panel de Administración — ${appData.settings.brandName}`;
-            // Cargar datos en Pestaña 3 (Identidad, Portada y Ubicación)
+            const badge = document.getElementById('cloud-status-badge');
+            if (badge && window.currentAdminUser) {
+                badge.textContent = `🟢 Nube Activa (${window.currentAdminUser.email})`;
+            }
+
             const s = appData.settings;
             document.getElementById('cfg-brand-name').value = s.brandName;
             document.getElementById('cfg-brand-subtitle').value = s.brandSubtitle;
@@ -2002,12 +2067,10 @@
             document.getElementById('cfg-store-maps-url').value = s.storeMapsUrl;
             renderAdminLogoPreview();
 
-            // Cargar datos en Pestaña 4 (WhatsApp, Vidrio y Respaldo)
             document.getElementById('cfg-wa-number').value = s.waNumber;
             document.getElementById('cfg-wa-group').value = s.waGroup;
             document.getElementById('cfg-glass-rate').value = s.glassRatePerCm2;
 
-            // Inicializar formularios de productos y banners
             resetProductForm();
             renderAdminProductsList();
             resetBannerForm();
@@ -2043,10 +2106,10 @@
         function handleLogoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            compressImageFile(file, 300, 300, (dataUrl) => {
+            compressImageFile(file, 260, 260, (dataUrl) => {
                 appData.settings.logoDataUrl = dataUrl;
                 renderAdminLogoPreview();
-                showToast('🖼️ Logo cargado. Haz clic en "Guardar Identidad..." para aplicar.', 'info');
+                showToast('🖼️ Logo cargado. Haz clic en "Guardar Identidad..." para publicar.', 'info');
             });
         }
 
@@ -2056,7 +2119,7 @@
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 300, 300, (dataUrl) => {
+                    compressImageFile(blob, 260, 260, (dataUrl) => {
                         appData.settings.logoDataUrl = dataUrl;
                         renderAdminLogoPreview();
                         document.getElementById('cfg-logo-paste-input').value = 'Imagen pegada lista ✔';
@@ -2077,7 +2140,7 @@
         function handleHeroBgUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            compressImageFile(file, 1400, 800, (dataUrl) => {
+            compressImageFile(file, 1280, 720, (dataUrl) => {
                 document.getElementById('cfg-hero-bg-url').value = dataUrl;
                 document.getElementById('cfg-hero-bg-preview').src = dataUrl;
                 showToast('🖼️ Fondo de portada cargado.', 'info');
@@ -2090,7 +2153,7 @@
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 1400, 800, (dataUrl) => {
+                    compressImageFile(blob, 1280, 720, (dataUrl) => {
                         document.getElementById('cfg-hero-bg-url').value = dataUrl;
                         document.getElementById('cfg-hero-bg-preview').src = dataUrl;
                         showToast('📋 Imagen de portada pegada.', 'info');
@@ -2110,7 +2173,7 @@
             document.getElementById('cfg-hero-bg-preview').src = DEFAULT_HERO_BG;
         }
 
-        function saveIdentityAndLocation() {
+        async function saveIdentityAndLocation() {
             appData.settings.brandName = document.getElementById('cfg-brand-name').value.trim() || 'FISH & PLANT';
             appData.settings.brandSubtitle = document.getElementById('cfg-brand-subtitle').value.trim() || 'Acuariofilia & Paisajismo';
             appData.settings.heroTitle = document.getElementById('cfg-hero-title').value.trim() || FACTORY_DATA.settings.heroTitle;
@@ -2122,7 +2185,11 @@
             saveAppData();
             applyStoreIdentityAndLocation();
             document.getElementById('admin-panel-heading').textContent = `Panel de Administración — ${appData.settings.brandName}`;
-            showToast('✅ Identidad, portada y ubicación guardadas con éxito.', 'success');
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.saveSettings(appData.settings);
+            }
+            showToast('✅ Identidad, portada y ubicación publicadas en la nube.', 'success');
         }
 
         // --- Gestión Pestaña 1: Productos y Líneas ---
@@ -2186,7 +2253,7 @@
             document.getElementById('admin-tab-products').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function saveProductFromForm() {
+        async function saveProductFromForm() {
             const name = document.getElementById('prod-name-input').value.trim();
             if (!name) {
                 showToast('⚠️ Ingresa el nombre de la especie o producto.', 'error');
@@ -2208,6 +2275,7 @@
             const editId = document.getElementById('edit-prod-id').value;
             const imgVal = document.getElementById('prod-img-input').value.trim() || 'https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT';
 
+            const existingIdx = editId ? appData.products.findIndex(x => x.id === editId) : -1;
             const newObj = {
                 id: editId || 'p_' + Date.now(),
                 name,
@@ -2216,28 +2284,37 @@
                 desc: document.getElementById('prod-desc-input').value.trim(),
                 image: imgVal,
                 specs: editId ? (appData.products.find(x => x.id === editId)?.specs || {}) : { temp: '22°C – 27°C', ph: '6.5 – 7.5', minTank: '40L', behavior: 'Comunitario' },
-                lines
+                lines,
+                order: existingIdx !== -1 ? existingIdx : 0
             };
 
-            if (editId) {
-                const idx = appData.products.findIndex(x => x.id === editId);
-                if (idx !== -1) appData.products[idx] = newObj;
+            if (existingIdx !== -1) {
+                appData.products[existingIdx] = newObj;
             } else {
                 appData.products.unshift(newObj);
+                appData.products.forEach((item, idx) => { item.order = idx; });
             }
 
             saveAppData();
             renderCatalog();
             renderAdminProductsList();
             resetProductForm();
-            showToast('✅ Especie y líneas guardadas.', 'success');
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.saveProduct(newObj);
+            }
+            showToast('✅ Especie y líneas guardadas en la nube.', 'success');
         }
 
-        function deleteProductFromAdmin(id) {
+        async function deleteProductFromAdmin(id) {
             appData.products = appData.products.filter(p => p.id !== id);
             saveAppData();
             renderCatalog();
             renderAdminProductsList();
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.deleteProduct(id);
+            }
             showToast('🗑️ Especie eliminada del catálogo.', 'info');
         }
 
@@ -2295,7 +2372,7 @@
         function handleBannerPhotosUpload(event) {
             const files = Array.from(event.target.files || []);
             files.forEach(file => {
-                compressImageFile(file, 900, 600, (dataUrl) => {
+                compressImageFile(file, 750, 500, (dataUrl) => {
                     tempBannerPhotos.push(dataUrl);
                     renderTempBannerPhotos();
                 });
@@ -2308,7 +2385,7 @@
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 900, 600, (dataUrl) => {
+                    compressImageFile(blob, 750, 500, (dataUrl) => {
                         tempBannerPhotos.push(dataUrl);
                         renderTempBannerPhotos();
                         showToast('📋 Foto añadida al banner.', 'info');
@@ -2331,40 +2408,50 @@
             renderTempBannerPhotos();
         }
 
-        function saveBannerFromForm() {
+        async function saveBannerFromForm() {
             const title = document.getElementById('banner-title-input').value.trim();
             if (!title) {
                 showToast('⚠️ Escribe un título para el banner.', 'error');
                 return;
             }
             const editId = document.getElementById('edit-banner-id').value;
+            const existingIdx = editId ? appData.banners.findIndex(x => x.id === editId) : -1;
             const obj = {
                 id: editId || 'b_' + Date.now(),
                 badge: document.getElementById('banner-badge-input').value.trim() || '✨ NOVEDAD',
                 title,
                 desc: document.getElementById('banner-desc-input').value.trim(),
-                photos: tempBannerPhotos.length ? [...tempBannerPhotos] : ['https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT']
+                photos: tempBannerPhotos.length ? [...tempBannerPhotos] : ['https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT'],
+                order: existingIdx !== -1 ? existingIdx : 0
             };
 
-            if (editId) {
-                const idx = appData.banners.findIndex(x => x.id === editId);
-                if (idx !== -1) appData.banners[idx] = obj;
+            if (existingIdx !== -1) {
+                appData.banners[existingIdx] = obj;
             } else {
                 appData.banners.unshift(obj);
+                appData.banners.forEach((item, idx) => { item.order = idx; });
             }
 
             saveAppData();
             renderBanners();
             renderAdminBannersList();
             resetBannerForm();
-            showToast('✅ Banner publicado correctamente.', 'success');
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.saveBanner(obj);
+            }
+            showToast('✅ Banner publicado en la nube.', 'success');
         }
 
-        function deleteBannerFromAdmin(id) {
+        async function deleteBannerFromAdmin(id) {
             appData.banners = appData.banners.filter(b => b.id !== id);
             saveAppData();
             renderBanners();
             renderAdminBannersList();
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.deleteBanner(id);
+            }
             showToast('🗑️ Banner eliminado.', 'info');
         }
 
@@ -2389,16 +2476,27 @@
         }
 
         // --- Gestión Pestaña 4: WhatsApp, Vidrio y Respaldo ---
-        function saveContactSettings() {
+        async function saveContactSettings() {
             appData.settings.waNumber = document.getElementById('cfg-wa-number').value.replace(/\D/g, '') || '51999999999';
             appData.settings.waGroup = document.getElementById('cfg-wa-group').value.trim() || 'https://chat.whatsapp.com/';
             appData.settings.glassRatePerCm2 = parseFloat(document.getElementById('cfg-glass-rate').value) || 0.014;
             saveAppData();
             calculateTankQuote();
-            showToast('✅ Configuración de contacto y cotizador guardada.', 'success');
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.saveSettings(appData.settings);
+            }
+            showToast('✅ Configuración guardada en la nube.', 'success');
         }
 
-        function restoreFactoryDefaults() {
+        async function syncAllNowToCloud() {
+            if (!window.firebaseBridge) return;
+            showToast('⏳ Subiendo catálogo y configuración a Firestore...', 'info');
+            await window.firebaseBridge.syncAllToCloud(appData);
+            showToast('☁️ ¡Todo sincronizado en la nube!', 'success');
+        }
+
+        async function restoreFactoryDefaults() {
             appData = JSON.parse(JSON.stringify(FACTORY_DATA));
             saveAppData();
             applyStoreIdentityAndLocation();
@@ -2406,7 +2504,11 @@
             renderCatalog();
             calculateTankQuote();
             openAdminPanel();
-            showToast('🔄 Datos iniciales restaurados.', 'info');
+
+            if (window.firebaseBridge) {
+                await window.firebaseBridge.syncAllToCloud(appData);
+            }
+            showToast('🔄 Datos iniciales restaurados en la nube.', 'info');
         }
 
         // =====================================================================
@@ -2429,7 +2531,7 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.82));
+                    callback(canvas.toDataURL('image/jpeg', 0.76));
                 };
                 img.src = e.target.result;
             };
@@ -2439,7 +2541,7 @@
         function handleImageUpload(event, inputId, previewId) {
             const file = event.target.files[0];
             if (!file) return;
-            compressImageFile(file, 800, 500, (dataUrl) => {
+            compressImageFile(file, 750, 500, (dataUrl) => {
                 document.getElementById(inputId).value = dataUrl;
                 const prev = document.getElementById(previewId);
                 if (prev) {
@@ -2455,7 +2557,7 @@
                 if (item.type.indexOf('image') !== -1) {
                     event.preventDefault();
                     const blob = item.getAsFile();
-                    compressImageFile(blob, 800, 500, (dataUrl) => {
+                    compressImageFile(blob, 750, 500, (dataUrl) => {
                         document.getElementById(inputId).value = dataUrl;
                         const prev = document.getElementById(previewId);
                         if (prev) {
@@ -2511,7 +2613,7 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Inicialización al cargar
+        // Inicialización inmediata al cargar
         window.addEventListener('DOMContentLoaded', () => {
             applyStoreIdentityAndLocation();
             renderBanners();
@@ -2519,6 +2621,169 @@
             initBuilder();
             calculateTankQuote();
         });
+    </script>
+
+    <!-- =====================================================================
+         PUENTE FIREBASE FIRESTORE + AUTH (SINCRONIZACIÓN EN TIEMPO REAL)
+    ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB5QY8avgeOKutwsKVTs4OHXWVhNCPfWU4",
+            authDomain: "fish-and-plant-ea6e7.firebaseapp.com",
+            projectId: "fish-and-plant-ea6e7",
+            storageBucket: "fish-and-plant-ea6e7.firebasestorage.app",
+            messagingSenderId: "300071712691",
+            appId: "1:300071712691:web:eaa42781afc7ccc5153dc6",
+            measurementId: "G-L0DP9CFHPE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let cloudInitialized = { config: false, banners: false, products: false };
+
+        // Escucha estado de sesión de dueños
+        onAuthStateChanged(auth, async (user) => {
+            window.currentAdminUser = user;
+            const badge = document.getElementById('cloud-status-badge');
+            if (badge) {
+                badge.textContent = user ? `🟢 Nube Activa (${user.email})` : '⚪ Solo Lectura';
+            }
+            // Si el dueño inicia sesión y Firestore aún no tiene datos, sube el catálogo inicial automáticamente
+            if (user) {
+                try {
+                    const snapProds = await getDocs(collection(db, 'fp_products'));
+                    const snapBanners = await getDocs(collection(db, 'fp_banners'));
+                    if (snapProds.empty && snapBanners.empty) {
+                        await syncAllToCloud(appData);
+                        showToast('☁️ Catálogo inicial subido a la nube automáticamente.', 'success');
+                    }
+                } catch (e) {
+                    console.warn('Verificación inicial Firestore:', e);
+                }
+            }
+        });
+
+        // Escucha en vivo: Configuración, Portada y Ubicación
+        onSnapshot(doc(db, 'fp_config', 'main'), (snap) => {
+            if (snap.exists()) {
+                cloudInitialized.config = true;
+                appData.settings = { ...FACTORY_DATA.settings, ...snap.data() };
+                saveAppData();
+                applyStoreIdentityAndLocation();
+                calculateTankQuote();
+            }
+        }, (err) => console.warn('Snapshot config:', err));
+
+        // Escucha en vivo: Banners de Novedades y Ofertas
+        onSnapshot(collection(db, 'fp_banners'), (snapshot) => {
+            if (!snapshot.empty || cloudInitialized.banners) {
+                cloudInitialized.banners = true;
+                const list = [];
+                snapshot.forEach(d => list.push(d.data()));
+                list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                appData.banners = list;
+                saveAppData();
+                renderBanners();
+                if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                    renderAdminBannersList();
+                }
+            }
+        }, (err) => console.warn('Snapshot banners:', err));
+
+        // Escucha en vivo: Catálogo de Especies y Precios
+        onSnapshot(collection(db, 'fp_products'), (snapshot) => {
+            if (!snapshot.empty || cloudInitialized.products) {
+                cloudInitialized.products = true;
+                const list = [];
+                snapshot.forEach(d => list.push(d.data()));
+                list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+                appData.products = list;
+                saveAppData();
+                renderCatalog();
+                if (!document.getElementById('admin-panel-modal').classList.contains('hidden')) {
+                    renderAdminProductsList();
+                }
+            }
+        }, (err) => console.warn('Snapshot products:', err));
+
+        async function syncAllToCloud(data) {
+            try {
+                await setDoc(doc(db, 'fp_config', 'main'), data.settings);
+
+                const existingProds = await getDocs(collection(db, 'fp_products'));
+                const newProdIds = new Set(data.products.map(p => p.id));
+                for (const d of existingProds.docs) {
+                    if (!newProdIds.has(d.id)) await deleteDoc(doc(db, 'fp_products', d.id));
+                }
+                for (let i = 0; i < data.products.length; i++) {
+                    const p = { ...data.products[i], order: i };
+                    await setDoc(doc(db, 'fp_products', p.id), p);
+                }
+
+                const existingBanners = await getDocs(collection(db, 'fp_banners'));
+                const newBannerIds = new Set(data.banners.map(b => b.id));
+                for (const d of existingBanners.docs) {
+                    if (!newBannerIds.has(d.id)) await deleteDoc(doc(db, 'fp_banners', d.id));
+                }
+                for (let i = 0; i < data.banners.length; i++) {
+                    const b = { ...data.banners[i], order: i };
+                    await setDoc(doc(db, 'fp_banners', b.id), b);
+                }
+            } catch (err) {
+                console.error('Error sincronizando todo a Firestore:', err);
+                showToast('⚠️ Error al sincronizar con la nube. Revisa tu sesión.', 'error');
+            }
+        }
+
+        window.firebaseBridge = {
+            login: (email, password) => signInWithEmailAndPassword(auth, email, password),
+            logout: () => signOut(auth),
+            saveSettings: async (settingsObj) => {
+                try {
+                    await setDoc(doc(db, 'fp_config', 'main'), settingsObj);
+                } catch (err) {
+                    console.error('Error guardando settings:', err);
+                    showToast('⚠️ Error al guardar en la nube.', 'error');
+                }
+            },
+            saveProduct: async (prodObj) => {
+                try {
+                    await setDoc(doc(db, 'fp_products', prodObj.id), prodObj);
+                } catch (err) {
+                    console.error('Error guardando producto:', err);
+                    showToast('⚠️ Error al guardar especie en la nube.', 'error');
+                }
+            },
+            deleteProduct: async (id) => {
+                try {
+                    await deleteDoc(doc(db, 'fp_products', id));
+                } catch (err) {
+                    console.error('Error eliminando producto:', err);
+                }
+            },
+            saveBanner: async (bannerObj) => {
+                try {
+                    await setDoc(doc(db, 'fp_banners', bannerObj.id), bannerObj);
+                } catch (err) {
+                    console.error('Error guardando banner:', err);
+                    showToast('⚠️ Error al guardar banner en la nube.', 'error');
+                }
+            },
+            deleteBanner: async (id) => {
+                try {
+                    await deleteDoc(doc(db, 'fp_banners', id));
+                } catch (err) {
+                    console.error('Error eliminando banner:', err);
+                }
+            },
+            syncAllToCloud
+        };
     </script>
 </body>
 </html>
