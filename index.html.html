@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FISH & PLANT — Acuariofilia, Plantas y Diseño Natural</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        abyss: '#071318',
+                        abyssCard: '#0d1f26',
+                        abyssHover: '#122831',
+                        abyssBorder: '#1b3844',
+                        emeraldGlow: '#10b981',
+                        cyanGlow: '#06b6d4',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #071318;
+            color: #e2e8f0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Scrollbar oscuro elegante */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #071318;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1b3844;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+        /* Animación suave de burbujas sutiles */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        .glass-panel {
+            background: rgba(13, 31, 38, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(27, 56, 68, 0.9);
+        }
+        .hero-overlay {
+            background: linear-gradient(
+                180deg,
+                rgba(7, 19, 24, 0.72) 0%,
+                rgba(7, 19, 24, 0.84) 55%,
+                #071318 100%
+            );
+        }
+    </style>
+</head>
+<body class="bg-abyss text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Toast / Notificación flotante (sin alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         1. ENCABEZADO (NAVBAR) ESPACIOSO Y SIN RECORTES
+    ===================================================================== -->
+    <header class="sticky top-0 z-50 bg-[#071318]/95 backdrop-blur-md border-b border-abyssBorder shadow-lg shadow-black/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 min-h-[82px] flex items-center justify-between gap-4">
+            
+            <!-- Marca / Logo configurable -->
+            <a href="#inicio" class="flex items-center gap-3.5 shrink-0 group py-1">
+                <div id="header-logo-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 p-0.5 shadow-lg shadow-emerald-500/20 flex items-center justify-center overflow-hidden transition-transform group-hover:scale-105">
+                    <div id="header-logo-inner" class="w-full h-full rounded-[14px] bg-[#071318]/20 flex items-center justify-center text-abyss font-extrabold text-lg tracking-tight">
+                        F&P
+                    </div>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <div class="flex items-center gap-1.5 leading-tight">
+                        <span id="header-brand-title" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">FISH <span class="text-emerald-400">&amp;</span> PLANT</span>
+                    </div>
+                    <span id="header-brand-subtitle" class="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-cyan-300/80 mt-0.5">
+                        Acuariofilia &amp; Paisajismo
+                    </span>
+                </div>
+            </a>
+
+            <!-- Navegación Desktop -->
+            <nav class="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#novedades" class="hover:text-emerald-400 transition-colors py-1">Novedades</a>
+                <a href="#catalogo" class="hover:text-emerald-400 transition-colors py-1">Catálogo y Líneas</a>
+                <a href="#a-pedido" class="hover:text-cyan-400 transition-colors py-1 flex items-center gap-1"><span>✈️</span> A Pedido</a>
+                <a href="#arma-acuario" class="hover:text-emerald-400 transition-colors py-1">Arma tu Acuario</a>
+                <a href="#peceras" class="hover:text-emerald-400 transition-colors py-1">Peceras</a>
+                <a href="#diagnostico" class="hover:text-emerald-400 transition-colors py-1">Diagnóstico</a>
+                <a href="#ubicacion" class="hover:text-emerald-400 transition-colors py-1 flex items-center gap-1"><span>📍</span> Ubicación</a>
+            </nav>
+
+            <!-- Botones de Acción -->
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <button onclick="openDirectWhatsApp('Hola FISH & PLANT, quisiera hacer una consulta sobre disponibilidad en tienda.')" 
+                    class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-xs sm:text-sm font-semibold transition-all shadow-sm">
+                    <span>💬</span>
+                    <span class="hidden sm:inline">WhatsApp</span>
+                </button>
+
+                <button onclick="openAdminAuth()" 
+                    class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-abyssCard hover:bg-abyssHover text-slate-200 border border-abyssBorder hover:border-cyan-500/50 text-xs sm:text-sm font-semibold transition-all shadow-sm">
+                    <span>🔐</span>
+                    <span>Panel Dueños</span>
+                </button>
+
+                <!-- Botón Menú Móvil -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menú"
+                    class="xl:hidden p-2.5 rounded-xl bg-abyssCard border border-abyssBorder text-slate-200 hover:text-emerald-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-[#0a1920] border-t border-abyssBorder px-4 py-4 space-y-2">
+            <a href="#novedades" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-slate-200 font-medium">✨ Novedades y Ofertas</a>
+            <a href="#catalogo" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-slate-200 font-medium">🐟 Catálogo y Líneas</a>
+            <a href="#a-pedido" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-cyan-300 font-medium">✈️ Traemos a Pedido</a>
+            <a href="#arma-acuario" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-slate-200 font-medium">🛠️ Arma tu Acuario Paso a Paso</a>
+            <a href="#peceras" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-slate-200 font-medium">📐 Peceras a Medida</a>
+            <a href="#diagnostico" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-slate-200 font-medium">🩺 Diagnóstico Visual</a>
+            <a href="#ubicacion" onclick="toggleMobileMenu()" class="block px-3 py-2.5 rounded-xl hover:bg-abyssCard text-emerald-300 font-medium">📍 Ubicación y Google Maps</a>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. PORTADA (HERO) CON IMAGEN DE FONDO Y TÍTULO CONFIGURABLES
+    ===================================================================== -->
+    <section id="inicio" class="relative min-h-[540px] sm:min-h-[600px] flex items-center overflow-hidden border-b border-abyssBorder">
+        <!-- Imagen de fondo configurable -->
+        <img id="hero-bg-image" 
+             src="https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=1920&q=80" 
+             onerror="this.src='https://placehold.co/1920x900/071318/10b981?text=FISH+%26+PLANT+Acuario+Plantado'"
+             alt="Acuario Plantado FISH & PLANT" 
+             class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-all duration-700">
+        
+        <!-- Superposición degradada abisal -->
+        <div class="hero-overlay absolute inset-0"></div>
+
+        <!-- Contenido Hero -->
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 w-full">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs sm:text-sm font-semibold mb-6 backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Acuariofilia Responsable • Plantas Naturales • Diseño a Medida</span>
+                </div>
+
+                <h1 id="hero-main-title" class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-6 drop-shadow-md">
+                    Ecosistema Acuático, Peces Seleccionados y Fabricación a Medida
+                </h1>
+
+                <p id="hero-main-subtitle" class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl">
+                    Encuentra peces saludables por línea genética, plantas emergidas y sumergidas libres de algas, insumos de abonado exacto y urnas fabricadas a la medida de tu espacio.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3.5 sm:gap-4">
+                    <a href="#catalogo" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-abyss font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all">
+                        🐟 Explorar Catálogo y Líneas
+                    </a>
+                    <a href="#arma-acuario" class="px-6 py-3.5 rounded-2xl bg-abyssCard/90 hover:bg-abyssHover text-white border border-abyssBorder hover:border-cyan-400/50 font-bold text-sm sm:text-base backdrop-blur-md transition-all">
+                        🛠️ Armar mi Acuario Compatible
+                    </a>
+                    <a href="#ubicacion" class="px-5 py-3.5 rounded-2xl bg-abyssCard/70 hover:bg-abyssHover text-cyan-300 border border-cyan-500/30 font-semibold text-sm sm:text-base backdrop-blur-md transition-all">
+                        📍 Ver Ubicación
+                    </a>
+                </div>
+
+                <!-- Indicadores rápidos -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-12 pt-8 border-t border-white/10">
+                    <div class="bg-[#0d1f26]/80 backdrop-blur-sm border border-abyssBorder rounded-2xl p-3.5">
+                        <div class="text-emerald-400 font-extrabold text-lg sm:text-xl">100% Sanos</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Peces aclimatados y cuarentenados</div>
+                    </div>
+                    <div class="bg-[#0d1f26]/80 backdrop-blur-sm border border-abyssBorder rounded-2xl p-3.5">
+                        <div class="text-cyan-400 font-extrabold text-lg sm:text-xl">Líneas Puras</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Guppys, Bettas, Corys y Gambas</div>
+                    </div>
+                    <div class="bg-[#0d1f26]/80 backdrop-blur-sm border border-abyssBorder rounded-2xl p-3.5">
+                        <div class="text-emerald-400 font-extrabold text-lg sm:text-xl">Invernadero</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Anubias, Buces y Musgos limpios</div>
+                    </div>
+                    <div class="bg-[#0d1f26]/80 backdrop-blur-sm border border-abyssBorder rounded-2xl p-3.5">
+                        <div class="text-cyan-400 font-extrabold text-lg sm:text-xl">A Medida</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Cotizador instantáneo de urnas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. BANNERS DINÁMICOS DE NOVEDADES Y OFERTAS
+    ===================================================================== -->
+    <section id="novedades" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Actualizado por la tienda</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">✨ Novedades, Lotes Recientes y Ofertas</h2>
+            </div>
+            <p class="text-sm text-slate-400">Haz clic en cualquier foto para ampliarla o consulta directo por WhatsApp.</p>
+        </div>
+
+        <div id="banners-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Renderizado dinámico por JS -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         4. CATÁLOGO JERÁRQUICO CON LÍNEAS / VARIEDADES Y FICHA TÉCNICA
+    ===================================================================== -->
+    <section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Stock real y variedades</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">🐟 Catálogo de Especies, Plantas e Insumos</h2>
+                <p class="text-sm text-slate-400 mt-1">Despliega las líneas de cada especie para ver precios individuales y estado exacto.</p>
+            </div>
+
+            <!-- Buscador y Filtros -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="🔍 Buscar pez, planta, abono..."
+                    class="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-abyssCard border border-abyssBorder text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500">
+                
+                <select id="catalog-location-filter" onchange="renderCatalog()"
+                    class="px-4 py-2.5 rounded-xl bg-abyssCard border border-abyssBorder text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                    <option value="all">📍 Todas las ubicaciones</option>
+                    <option value="En Tienda">🏪 En Tienda</option>
+                    <option value="En Almacén">📦 En Almacén</option>
+                    <option value="A Pedido">✈️ A Pedido</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Pills de Categoría -->
+        <div id="category-tabs" class="flex flex-wrap gap-2 mb-8">
+            <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-abyss transition-all">
+                Todos
+            </button>
+            <button onclick="setCategoryFilter('Peces')" data-cat="Peces" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyssCard text-slate-300 border border-abyssBorder hover:border-emerald-500/40 transition-all">
+                🐠 Peces
+            </button>
+            <button onclick="setCategoryFilter('Gambas y Caracoles')" data-cat="Gambas y Caracoles" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyssCard text-slate-300 border border-abyssBorder hover:border-emerald-500/40 transition-all">
+                🦐 Gambas y Caracoles
+            </button>
+            <button onclick="setCategoryFilter('Plantas')" data-cat="Plantas" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyssCard text-slate-300 border border-abyssBorder hover:border-emerald-500/40 transition-all">
+                🌿 Plantas Naturales
+            </button>
+            <button onclick="setCategoryFilter('Abonos y Tratamientos')" data-cat="Abonos y Tratamientos" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyssCard text-slate-300 border border-abyssBorder hover:border-emerald-500/40 transition-all">
+                🧪 Abonos, Químicos y Alimento
+            </button>
+            <button onclick="setCategoryFilter('Hardscape y Equipos')" data-cat="Hardscape y Equipos" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyssCard text-slate-300 border border-abyssBorder hover:border-emerald-500/40 transition-all">
+                🪨 Troncos, Rocas y Filtros
+            </button>
+        </div>
+
+        <!-- Grid del Catálogo -->
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Renderizado dinámico -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. SECCIÓN TRAEMOS A PEDIDO
+    ===================================================================== -->
+    <section id="a-pedido" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
+        <div class="rounded-3xl bg-gradient-to-br from-[#0d1f26] via-[#0e2630] to-[#0a1b22] border border-cyan-500/30 p-6 sm:p-10 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
+                        <span>✈️</span> IMPORTACIÓN Y BÚSQUEDA ESPECIALIZADA
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">¿Buscas una especie rara, línea pura o equipo específico?</h2>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Si no lo ves en vitrina hoy, lo conseguimos directamente de criaderos certificados e importadores. Cuarentenamos antes de entregártelo para asegurar que llegue activo y comiendo.
+                    </p>
+
+                    <!-- Accesos rápidos -->
+                    <div class="pt-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Pedidos frecuentes de nuestros clientes:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="fillOrderRequest('Cardumen de Borrachitos (Hemigrammus rhodostomus) x10')" class="px-3 py-1.5 rounded-xl bg-abyss border border-abyssBorder hover:border-cyan-400 text-xs text-slate-200 transition-colors">
+                                + Cardumen Borrachitos
+                            </button>
+                            <button onclick="fillOrderRequest('Gambas Neocaridina Línea Pura (Blue Dream / Bloody Mary)')" class="px-3 py-1.5 rounded-xl bg-abyss border border-abyssBorder hover:border-cyan-400 text-xs text-slate-200 transition-colors">
+                                + Gambas Línea Pura
+                            </button>
+                            <button onclick="fillOrderRequest('Bucephalandra Kedagang / Anubia Nana Petite Tropica')" class="px-3 py-1.5 rounded-xl bg-abyss border border-abyssBorder hover:border-cyan-400 text-xs text-slate-200 transition-colors">
+                                + Bucephalandra / Anubia Petite
+                            </button>
+                            <button onclick="fillOrderRequest('Pareja de Apistogramma Cacatuoides / Ramirezi Eléctrico')" class="px-3 py-1.5 rounded-xl bg-abyss border border-abyssBorder hover:border-cyan-400 text-xs text-slate-200 transition-colors">
+                                + Cíclidos Enanos Sexados
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario directo -->
+                <div class="lg:col-span-5 bg-abyss/90 border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-white">Solicitar Cotización a Pedido</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">¿Qué especie, planta o equipo buscas?</label>
+                        <input type="text" id="order-item-input" placeholder="Ej: 1 hembra Kribensis adulta o 10 Tetras Ember"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-abyssCard border border-abyssBorder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Cantidad aprox.</label>
+                            <input type="text" id="order-qty-input" placeholder="Ej: 1 trío / 6 uds"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyssCard border border-abyssBorder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Litraje de tu tanque</label>
+                            <input type="text" id="order-tank-input" placeholder="Ej: 80 Litros"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyssCard border border-abyssBorder text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                    <button onclick="sendCustomOrderWA()" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-abyss font-extrabold text-sm transition-all shadow-lg shadow-cyan-500/20">
+                        ✈️ Consultar Disponibilidad por WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         6. CONFIGURADOR INTELIGENTE: ARMA TU ACUARIO PASO A PASO
+    ===================================================================== -->
+    <section id="arma-acuario" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
+        <div class="mb-8">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Asistente biológico y presupuesto</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">🛠️ Arma tu Acuario Compatible Paso a Paso</h2>
+            <p class="text-sm text-slate-400 mt-1">Evita peleas territoriales y sobrepoblación. El sistema valida compatibilidad biológica, estructura social y equipamiento recomendado.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Panel de Selección (Izquierda) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Paso 1: Camino A (Con Pez Protagonista) vs Camino B (Libre) -->
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-white">1. Elige el estilo de tu comunidad</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold">Paso 1</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="mode-btn-boss" onclick="setBuilderMode('boss')" class="p-4 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-left transition-all">
+                            <div class="font-bold text-white text-sm">👑 Camino A: Con Pez Protagonista</div>
+                            <div class="text-xs text-slate-300 mt-1">Elige un "jefe" vistoso y filtramos automáticamente compañeros pacíficos.</div>
+                        </button>
+                        <button id="mode-btn-free" onclick="setBuilderMode('free')" class="p-4 rounded-xl border border-abyssBorder bg-abyss hover:bg-abyssHover text-left transition-all">
+                            <div class="font-bold text-white text-sm">🌿 Camino B: Comunitario Libre</div>
+                            <div class="text-xs text-slate-400 mt-1">Arma libremente cardúmenes, gambario o peces de fondo sin pez dominante.</div>
+                        </button>
+                    </div>
+
+                    <!-- Selector de Pez Protagonista (Visible en Camino A) -->
+                    <div id="boss-selector-box" class="pt-3 border-t border-abyssBorder space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Pez Protagonista ("Jefe")</label>
+                                <select id="builder-boss-select" onchange="onBossChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    <option value="colisa">Colisa Lalia / Gurami Enano (S/ 18 c/u)</option>
+                                    <option value="betta">Betta Splendens Macho (S/ 25 c/u)</option>
+                                    <option value="ramirezi">Ramirezi Alemán / Eléctrico (S/ 22 c/u)</option>
+                                    <option value="apistogramma">Apistogramma Cacatuoides (S/ 35 c/u)</option>
+                                    <option value="escalar">Pez Escalar / Ángel (S/ 15 c/u)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Estructura Social Permitida</label>
+                                <select id="builder-boss-structure" onchange="updateBuilder()" class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white focus:outline-none focus:border-emerald-500">
+                                    <!-- Llenado dinámico según especie -->
+                                </select>
+                            </div>
+                        </div>
+                        <p id="boss-rule-note" class="text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 rounded-xl p-3">
+                            💡 Regla biológica: Nunca juntes dos machos de Colisa Lalia; elige 1 solo macho o 1 macho + 2 hembras.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Compañeros de Cardumen y Fondo -->
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-white">2. Añade Cardúmenes, Fondo y Limpieza</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 font-semibold">Paso 2</span>
+                    </div>
+
+                    <div id="builder-companions-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Renderizado dinámico con control de cantidades y alertas de incompatibilidad -->
+                    </div>
+                </div>
+
+                <!-- Paso 3: Plantas, Sustrato y Equipamiento -->
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base sm:text-lg font-bold text-white">3. Plantas Naturales y Equipamiento</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-semibold">Paso 3</span>
+                    </div>
+
+                    <div id="builder-extras-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Renderizado dinámico -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen Técnico y Presupuesto (Derecha Sticky) -->
+            <div class="lg:col-span-5">
+                <div class="sticky top-24 bg-abyssCard border border-emerald-500/35 rounded-3xl p-6 shadow-2xl space-y-5">
+                    <div class="flex items-center justify-between border-b border-abyssBorder pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Diagnóstico en Vivo</span>
+                            <h3 class="text-xl font-extrabold text-white mt-0.5">Resumen de tu Proyecto</h3>
+                        </div>
+                        <button onclick="resetBuilder()" class="text-xs text-slate-400 hover:text-white underline">Reiniciar</button>
+                    </div>
+
+                    <!-- Alertas de Compatibilidad -->
+                    <div id="builder-alerts" class="space-y-2">
+                        <!-- Alertas dinámicas -->
+                    </div>
+
+                    <!-- Métricas de Litraje y Equipo -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-abyss rounded-2xl p-3.5 border border-abyssBorder">
+                            <div class="text-xs text-slate-400">Urna Mínima Sugerida</div>
+                            <div id="builder-liters" class="text-xl font-extrabold text-cyan-400 mt-0.5">40 Litros</div>
+                        </div>
+                        <div class="bg-abyss rounded-2xl p-3.5 border border-abyssBorder">
+                            <div class="text-xs text-slate-400">Filtración y Termostato</div>
+                            <div id="builder-gear-rec" class="text-xs font-bold text-slate-200 mt-1">Cascada 250 L/h + 50W</div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de ítems seleccionados -->
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Detalle Seleccionado:</div>
+                        <ul id="builder-summary-items" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-sm">
+                            <!-- Ítems dinámicos -->
+                        </ul>
+                    </div>
+
+                    <!-- Total en Soles -->
+                    <div class="pt-4 border-t border-abyssBorder flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400">Inversión Estimada Total</div>
+                            <div id="builder-total-price" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">S/ 0.00</div>
+                        </div>
+                        <button onclick="sendBuilderToWhatsApp()" class="px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-all">
+                            💬 Pedir Kit por WA
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         7. COTIZADOR DE PECERAS A MEDIDA Y STOCK DE URNAS
+    ===================================================================== -->
+    <section id="peceras" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
+        <div class="mb-8">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Fabricación en vidrio flotado y silicona estructural</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">📐 Cotizador de Peceras a Medida</h2>
+            <p class="text-sm text-slate-400 mt-1">Calcula al instante los litros brutos, el grosor de vidrio seguro según altura y el costo estimado de fabricación.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Calculadora -->
+            <div class="lg:col-span-7 bg-abyssCard border border-abyssBorder rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Largo (cm)</label>
+                        <input type="number" id="tank-length" value="60" min="15" max="300" oninput="calculateTankQuote()"
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-white font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Ancho / Fondo (cm)</label>
+                        <input type="number" id="tank-width" value="35" min="15" max="150" oninput="calculateTankQuote()"
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-white font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Alto (cm)</label>
+                        <input type="number" id="tank-height" value="40" min="15" max="120" oninput="calculateTankQuote()"
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-white font-bold focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Grosor de vidrio bloqueado (readonly) por seguridad estructural -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">
+                            🛡️ Grosor de Vidrio Recomendado (Bloqueado por Seguridad)
+                        </label>
+                        <input type="text" id="tank-glass-readonly" readonly value="6 mm (Seguro hasta 45 cm alto)"
+                            class="w-full px-4 py-3 rounded-xl bg-[#09171d] border border-cyan-500/40 text-cyan-300 font-bold text-sm cursor-not-allowed select-none">
+                        <p class="text-[11px] text-slate-400 mt-1">Calculado automáticamente según presión hidrostática de la columna de agua.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">Acabado de Silicona</label>
+                        <select id="tank-silicone" onchange="calculateTankQuote()"
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-white font-semibold text-sm focus:outline-none focus:border-emerald-500">
+                            <option value="transparente">Silicona Transparente (Estético / Rimless)</option>
+                            <option value="negra">Silicona Negra Estructural (+S/ 15)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Resultados -->
+                <div class="grid grid-cols-3 gap-3 bg-abyss rounded-2xl p-4 border border-abyssBorder">
+                    <div>
+                        <div class="text-xs text-slate-400">Capacidad Bruta</div>
+                        <div id="quote-liters" class="text-lg sm:text-2xl font-extrabold text-cyan-400 mt-0.5">84.0 L</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400">Área de Vidrio</div>
+                        <div id="quote-area" class="text-lg sm:text-2xl font-extrabold text-slate-200 mt-0.5">9,700 cm²</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400">Precio Estimado</div>
+                        <div id="quote-price" class="text-lg sm:text-2xl font-extrabold text-emerald-400 mt-0.5">S/ 135.80</div>
+                    </div>
+                </div>
+
+                <button onclick="sendTankQuoteWA()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-abyss font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition-all">
+                    📐 Enviar Cotización de Urna por WhatsApp
+                </button>
+            </div>
+
+            <!-- Urnas Listas en Stock -->
+            <div class="lg:col-span-5 bg-abyssCard border border-abyssBorder rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-extrabold text-white">🏪 Urnas Listas para Entrega</h3>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">Stock Físico</span>
+                </div>
+                <p class="text-xs text-slate-400">Medidas estándar ya armadas y probadas contra fugas disponibles hoy:</p>
+
+                <div class="space-y-3">
+                    <div class="p-4 rounded-2xl bg-abyss border border-abyssBorder flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-white text-sm">Nano Cubo Gambario (30×30×30 cm)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">27 Litros • Vidrio 5mm • 🏪 En Tienda</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-extrabold text-emerald-400">S/ 55</div>
+                            <button onclick="openDirectWhatsApp('Hola, me interesa el Nano Cubo 30x30x30 (27L) de S/ 55 que está en Tienda.')" class="text-[11px] text-cyan-300 hover:underline font-semibold">Reservar</button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-abyss border border-abyssBorder flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-white text-sm">Estándar Plantado (60×30×35 cm)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">63 Litros • Vidrio 6mm • 🏪 En Tienda</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-extrabold text-emerald-400">S/ 95</div>
+                            <button onclick="openDirectWhatsApp('Hola, me interesa la urna 60x30x35 (63L) de S/ 95 que está en Tienda.')" class="text-[11px] text-cyan-300 hover:underline font-semibold">Reservar</button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-abyss border border-abyssBorder flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-bold text-white text-sm">Panorámica Comunitaria (80×35×40 cm)</div>
+                            <div class="text-xs text-slate-400 mt-0.5">112 Litros • Vidrio 6mm + Tirantes • 📦 En Almacén</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-extrabold text-emerald-400">S/ 165</div>
+                            <button onclick="openDirectWhatsApp('Hola, me interesa la urna 80x35x40 (112L) de S/ 165 en Almacén.')" class="text-[11px] text-cyan-300 hover:underline font-semibold">Reservar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         8. DIAGNÓSTICO VISUAL Y COMUNIDAD
+    ===================================================================== -->
+    <section id="diagnostico" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Guía rápida de rescate</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">🩺 Diagnóstico Visual de Plantas y Peces</h2>
+                <p class="text-sm text-slate-400 mt-1">Identifica síntomas comunes en tu acuario y aplica la solución exacta sin malgastar dinero.</p>
+            </div>
+
+            <button onclick="joinWhatsAppGroup()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-sm font-bold transition-all shrink-0">
+                <span>❓</span> Otro problema → Preguntar en el Grupo
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Caso 1 -->
+            <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <img src="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=600&q=80" 
+                     onerror="this.src='https://placehold.co/600x360/0d1f26/10b981?text=Huecos+en+Hojas'"
+                     alt="Huecos en hojas por falta de potasio" class="w-full h-40 object-cover">
+                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">Carencia Nutricional</span>
+                        <h3 class="font-bold text-white text-base mt-2">Huecos amarillos o "tipo pizza" en hojas viejas</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Clásico en Helechos de Java y Anubias por falta de <strong>Potasio (K)</strong>.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-abyssBorder">
+                        <div class="text-xs text-emerald-300 font-semibold">✅ Solución: Sulfato de Potasio 3 veces por semana.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso 2 -->
+            <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <img src="https://images.unsplash.com/photo-1509914398892-963f53e6e2f1?auto=format&fit=crop&w=600&q=80" 
+                     onerror="this.src='https://placehold.co/600x360/0d1f26/06b6d4?text=Raices+Debiles'"
+                     alt="Plantas en grava inerte" class="w-full h-40 object-cover">
+                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">Sustrato Pobre</span>
+                        <h3 class="font-bold text-white text-base mt-2">Espada Amazónica o Cryptocoryne enana</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Las plantas de raíz profunda se estancan si solo tienen grava inerte o arena de río.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-abyssBorder">
+                        <div class="text-xs text-emerald-300 font-semibold">✅ Solución: Enterrar 1 Pastilla Nutritiva (Root Tab) bajo la raíz.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso 3 -->
+            <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=600&q=80" 
+                     onerror="this.src='https://placehold.co/600x360/0d1f26/f43f5e?text=Punto+Blanco+Ich'"
+                     alt="Punto blanco Ich" class="w-full h-40 object-cover">
+                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300">Parásito Externo</span>
+                        <h3 class="font-bold text-white text-base mt-2">Puntos blancos tipo sal en aletas (Ich)</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Aparece tras cambios bruscos de temperatura o estrés por transporte.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-abyssBorder">
+                        <div class="text-xs text-emerald-300 font-semibold">✅ Solución: Termoterapia gradual (28°C) + Azul de Metileno / Verde Malaquita.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso 4 -->
+            <div class="bg-abyssCard border border-abyssBorder rounded-2xl overflow-hidden flex flex-col">
+                <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80" 
+                     onerror="this.src='https://placehold.co/600x360/0d1f26/10b981?text=Agua+Blanquecina'"
+                     alt="Agua blanquecina ciclado" class="w-full h-40 object-cover">
+                <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Ciclado / Filtro</span>
+                        <h3 class="font-bold text-white text-base mt-2">Agua blanquecina o lechosa</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Boom bacteriano normal en acuarios nuevos o tras lavar el filtro con agua del caño.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-abyssBorder">
+                        <div class="text-xs text-emerald-300 font-semibold">✅ Solución: Esferas biológicas sinterizadas + aireación (nunca laves canutillos con cloro).</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         9. SECCIÓN DE UBICACIÓN, GOOGLE MAPS Y COMUNIDAD (AL FINAL)
+    ===================================================================== -->
+    <section id="ubicacion" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-abyssBorder">
+        <div class="rounded-3xl bg-abyssCard border border-abyssBorder p-6 sm:p-10 shadow-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                        <span>📍</span> VISÍTANOS EN TIENDA FÍSICA
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Ubicación, Horarios y Comunidad</h2>
+                    <p id="store-location-text" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        Av. Abancay / Galerías de Acuariofilia — Cercado de Lima (Lunes a Sábado de 10:00 a.m. a 7:30 p.m.)
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <a id="store-maps-link" href="https://maps.google.com/?q=Cercado+de+Lima" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-abyss font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all">
+                            <span>📍</span>
+                            <span>Abrir Ubicación en Google Maps</span>
+                        </a>
+
+                        <button onclick="joinWhatsAppGroup()"
+                           class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-abyss hover:bg-abyssHover text-cyan-300 border border-cyan-500/40 font-bold text-sm sm:text-base transition-all">
+                            <span>💬</span>
+                            <span>Unirme al Grupo de WhatsApp</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjeta visual de acceso rápido a Maps -->
+                <div class="lg:col-span-5">
+                    <a id="store-maps-card-link" href="https://maps.google.com/?q=Cercado+de+Lima" target="_blank" rel="noopener noreferrer"
+                       class="block group relative rounded-2xl overflow-hidden border border-abyssBorder hover:border-emerald-500/60 bg-[#08171d] p-6 transition-all">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
+                                🗺️
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                                Cómo llegar ↗
+                            </span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mt-4 group-hover:text-emerald-300 transition-colors">Ver Ruta en Google Maps</h3>
+                        <p id="store-location-card-sub" class="text-xs text-slate-400 mt-1 line-clamp-2">
+                            Av. Abancay / Galerías de Acuariofilia — Cercado de Lima (Lunes a Sábado de 10:00 a.m. a 7:30 p.m.)
+                        </p>
+                        <div class="mt-4 pt-3 border-t border-abyssBorder flex items-center justify-between text-xs text-emerald-400 font-semibold">
+                            <span>Toca para abrir GPS / Maps</span>
+                            <span>→</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         FOOTER
+    ===================================================================== -->
+    <footer class="bg-[#050e12] border-t border-abyssBorder py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2.5">
+                <span id="footer-brand-name" class="font-extrabold text-white text-sm">FISH &amp; PLANT</span>
+                <span>•</span>
+                <span>Acuariofilia, Plantas y Diseño Natural</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a id="footer-maps-link" href="https://maps.google.com/?q=Cercado+de+Lima" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">
+                    📍 Google Maps
+                </a>
+                <button onclick="openDirectWhatsApp('Hola FISH & PLANT, les escribo desde su web.')" class="hover:text-emerald-400 transition-colors">
+                    💬 WhatsApp Tienda
+                </button>
+                <button onclick="openAdminAuth()" class="hover:text-cyan-400 transition-colors">
+                    🔐 Administración
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: FICHA TÉCNICA / INDICACIONES DE PRODUCTO O ESPECIE
+    ===================================================================== -->
+    <div id="product-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-abyssCard border border-abyssBorder rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="relative h-56 sm:h-64 bg-abyss">
+                <img id="modal-prod-img" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeProductModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center font-bold">✕</button>
+                <span id="modal-prod-cat" class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-abyss/90 border border-abyssBorder text-xs font-bold text-cyan-300"></span>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <h3 id="modal-prod-title" class="text-2xl font-extrabold text-white"></h3>
+                    <p id="modal-prod-sci" class="text-xs italic text-slate-400 mt-0.5"></p>
+                </div>
+
+                <p id="modal-prod-desc" class="text-sm text-slate-300 leading-relaxed"></p>
+
+                <!-- Parámetros / Indicaciones Técnicas -->
+                <div id="modal-prod-specs" class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-abyss p-4 rounded-2xl border border-abyssBorder text-xs">
+                    <!-- Dinámico -->
+                </div>
+
+                <!-- Líneas disponibles -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Variedades / Líneas y Precios:</h4>
+                    <div id="modal-prod-lines" class="space-y-2">
+                        <!-- Dinámico -->
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button id="modal-prod-wa-btn" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm transition-all">
+                        💬 Consultar por WhatsApp
+                    </button>
+                    <button id="modal-prod-builder-btn" class="py-3 px-4 rounded-xl bg-abyss hover:bg-abyssHover text-cyan-300 border border-cyan-500/40 font-bold text-sm transition-all">
+                        🛠️ Armar Acuario con esto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: VISOR DE FOTO AMPLIADA (LIGHTBOX)
+    ===================================================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 cursor-zoom-out">
+        <div class="relative max-w-4xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-abyssCard text-white text-xs font-bold border border-abyssBorder hover:border-emerald-400">
+                ✕ Cerrar vista
+            </button>
+            <img id="lightbox-img" src="" alt="Vista ampliada" class="max-h-[80vh] w-auto rounded-2xl border border-abyssBorder shadow-2xl object-contain">
+            <p id="lightbox-caption" class="text-sm text-slate-300 mt-3 font-medium text-center"></p>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: AUTENTICACIÓN PANEL DE DUEÑOS (PIN: 1234)
+    ===================================================================== -->
+    <div id="admin-auth-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-abyssCard border border-abyssBorder rounded-3xl max-w-sm w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🔐</span>
+                    <h3 class="text-lg font-extrabold text-white">Acceso Dueños</h3>
+                </div>
+                <button onclick="closeAdminAuth()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <p class="text-xs text-slate-400">Ingresa el PIN de administración para editar precios, especies, portada y ubicación.</p>
+            <div>
+                <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                    class="w-full text-center tracking-[0.5em] text-xl font-extrabold px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-white focus:outline-none focus:border-emerald-500">
+                <p id="admin-pin-error" class="hidden text-xs text-rose-400 mt-2 font-semibold">PIN incorrecto. Intenta nuevamente.</p>
+            </div>
+            <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm transition-all">
+                Ingresar al Panel
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: PANEL DE ADMINISTRACIÓN COMPLETO (4 PESTAÑAS)
+    ===================================================================== -->
+    <div id="admin-panel-modal" class="fixed inset-0 z-[90] hidden bg-[#050e12]/95 backdrop-blur-md overflow-y-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+            <!-- Header Panel -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-abyssBorder">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xl">
+                        🔐
+                    </div>
+                    <div>
+                        <h2 id="admin-panel-heading" class="text-xl sm:text-2xl font-extrabold text-white">Panel de Administración — FISH &amp; PLANT</h2>
+                        <p class="text-xs text-slate-400">Edita especies, líneas, precios, portada, logo, ubicación y respaldo en tiempo real.</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminPanel()" class="px-4 py-2.5 rounded-xl bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-sm font-bold text-slate-200">
+                    ✕ Cerrar Panel
+                </button>
+            </div>
+
+            <!-- 4 Pestañas de Administración -->
+            <div class="flex flex-wrap gap-2 mt-6 border-b border-abyssBorder pb-3">
+                <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-abyssCard text-emerald-400 border border-emerald-500/40">
+                    🐟 Especies, Líneas y Precios
+                </button>
+                <button onclick="switchAdminTab('banners')" id="admin-tab-btn-banners" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+                    🏷️ Banners de Novedades / Ofertas
+                </button>
+                <button onclick="switchAdminTab('identity')" id="admin-tab-btn-identity" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+                    🎨 Identidad, Portada y Ubicación
+                </button>
+                <button onclick="switchAdminTab('settings')" id="admin-tab-btn-settings" class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white">
+                    ⚙️ WhatsApp, Vidrio y Respaldo
+                </button>
+            </div>
+
+            <!-- PESTAÑA 1: ESPECIES, LÍNEAS Y PRECIOS -->
+            <div id="admin-tab-products" class="admin-tab-content mt-6 space-y-6">
+                <!-- Formulario Agregar / Editar Producto -->
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 id="prod-form-title" class="text-base font-extrabold text-white">+ Agregar Nueva Especie / Producto</h3>
+                        <button id="prod-form-cancel-btn" onclick="resetProductForm()" class="hidden text-xs text-slate-400 hover:text-white underline">Cancelar edición</button>
+                    </div>
+                    <input type="hidden" id="edit-prod-id">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre General (Especie / Producto)</label>
+                            <input type="text" id="prod-name-input" placeholder="Ej: Corydora / Guppy de Línea"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre Científico / Subtítulo</label>
+                            <input type="text" id="prod-sci-input" placeholder="Ej: Corydoras sp. / Poecilia reticulata"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Categoría</label>
+                            <select id="prod-cat-input" class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                                <option value="Peces">Peces</option>
+                                <option value="Gambas y Caracoles">Gambas y Caracoles</option>
+                                <option value="Plantas">Plantas</option>
+                                <option value="Abonos y Tratamientos">Abonos y Tratamientos</option>
+                                <option value="Hardscape y Equipos">Hardscape y Equipos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Descripción / Cuidados clave</label>
+                            <textarea id="prod-desc-input" rows="2" placeholder="Temperamento, parámetros de agua o modo de uso..."
+                                class="w-full px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-sm text-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Foto Principal (URL, Subir archivo o Pegar Ctrl+V aquí)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="prod-img-input" placeholder="https://... o pega imagen (Ctrl+V)"
+                                    onpaste="handleImagePaste(event, 'prod-img-input', 'prod-img-preview')"
+                                    class="flex-1 px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white">
+                                <label class="px-3 py-2 rounded-xl bg-abyss hover:bg-abyssHover border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer shrink-0 flex items-center">
+                                    📁 Subir
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'prod-img-input', 'prod-img-preview')">
+                                </label>
+                            </div>
+                            <img id="prod-img-preview" src="" class="hidden mt-2 h-14 w-24 object-cover rounded-lg border border-abyssBorder">
+                        </div>
+                    </div>
+
+                    <!-- Editor de Líneas / Variedades -->
+                    <div class="pt-3 border-t border-abyssBorder space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Líneas / Variedades Individuales</span>
+                            <button type="button" onclick="addLineRow()" class="px-3 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold">
+                                + Añadir Línea / Variedad
+                            </button>
+                        </div>
+                        <div id="prod-lines-editor" class="space-y-2.5">
+                            <!-- Filas dinámicas -->
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button onclick="saveProductFromForm()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm">
+                            💾 Guardar Especie y Líneas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Productos Existentes -->
+                <div id="admin-products-list" class="space-y-3">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: BANNERS NOVEDADES / OFERTAS -->
+            <div id="admin-tab-banners" class="admin-tab-content hidden mt-6 space-y-6">
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 id="banner-form-title" class="text-base font-extrabold text-white">+ Crear Banner de Novedad u Oferta</h3>
+                        <button id="banner-form-cancel-btn" onclick="resetBannerForm()" class="hidden text-xs text-slate-400 hover:text-white underline">Cancelar edición</button>
+                    </div>
+                    <input type="hidden" id="edit-banner-id">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Etiqueta Personalizable</label>
+                            <input type="text" id="banner-badge-input" value="✨ RECIÉN LLEGADO" placeholder="Ej: 🔥 OFERTA ÚNICA / 🌿 LOTE NUEVO"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Título del Anuncio</label>
+                            <input type="text" id="banner-title-input" placeholder="Ej: Llegaron Anubias Petite Tropica y Guppys Dragón Rojo"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Detalle / Precios Promocionales</label>
+                        <textarea id="banner-desc-input" rows="2" placeholder="Describe el lote, promoción o disponibilidad..."
+                            class="w-full px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-sm text-white"></textarea>
+                    </div>
+
+                    <!-- Fotos del banner -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-300">Fotos del Banner (Puedes añadir varias — URL, Subir o Ctrl+V)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="banner-new-photo-input" placeholder="Pega URL o presiona Ctrl+V con una captura"
+                                onpaste="handleBannerPhotoPaste(event)"
+                                class="flex-1 px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white">
+                            <button type="button" onclick="addBannerPhotoFromUrl()" class="px-3.5 py-2 rounded-xl bg-abyss hover:bg-abyssHover border border-abyssBorder text-xs font-bold text-slate-200">
+                                + Agregar URL
+                            </button>
+                            <label class="px-3.5 py-2 rounded-xl bg-abyss hover:bg-abyssHover border border-cyan-500/40 text-cyan-300 text-xs font-bold cursor-pointer flex items-center">
+                                📁 Subir Foto
+                                <input type="file" accept="image/*" multiple class="hidden" onchange="handleBannerPhotosUpload(event)">
+                            </label>
+                        </div>
+                        <div id="banner-photos-preview-list" class="flex flex-wrap gap-2.5 pt-2">
+                            <!-- Miniaturas -->
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="saveBannerFromForm()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm">
+                            💾 Publicar / Actualizar Banner
+                        </button>
+                    </div>
+                </div>
+
+                <div id="admin-banners-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+
+            <!-- =================================================================
+                 PESTAÑA 3: IDENTIDAD, PORTADA Y UBICACIÓN (NUEVO APARTADO)
+            ================================================================== -->
+            <div id="admin-tab-identity" class="admin-tab-content hidden mt-6 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Bloque A: Logo y Nombre en Encabezado -->
+                    <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <span>🏷️</span> Logo y Nombre de la Tienda (Encabezado)
+                        </h3>
+
+                        <div class="flex items-center gap-4 bg-abyss p-4 rounded-2xl border border-abyssBorder">
+                            <div id="admin-logo-preview-box" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 p-0.5 flex items-center justify-center overflow-hidden shrink-0">
+                                <div class="w-full h-full rounded-[14px] bg-[#071318]/20 flex items-center justify-center text-abyss font-extrabold text-xl">
+                                    F&amp;P
+                                </div>
+                            </div>
+                            <div class="flex-1 space-y-2">
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold cursor-pointer">
+                                        📁 Subir Logo
+                                        <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                                    </label>
+                                    <button type="button" onclick="resetStoreLogo()" class="px-3 py-2 rounded-xl bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-xs text-slate-300">
+                                        Restaurar F&amp;P
+                                    </button>
+                                </div>
+                                <input type="text" id="cfg-logo-paste-input" placeholder="O haz clic aquí y pega tu logo con Ctrl+V"
+                                    onpaste="handleLogoPaste(event)"
+                                    class="w-full px-3 py-1.5 rounded-lg bg-abyssCard border border-abyssBorder text-xs text-slate-300 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre de la Tienda</label>
+                            <input type="text" id="cfg-brand-name" placeholder="FISH & PLANT"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Subtítulo del Encabezado</label>
+                            <input type="text" id="cfg-brand-subtitle" placeholder="Acuariofilia & Paisajismo"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                    </div>
+
+                    <!-- Bloque B: Portada Principal (Título e Imagen de Fondo) -->
+                    <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <span>🖼️</span> Portada Principal (Título e Imagen de Fondo)
+                        </h3>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Título Principal de Portada</label>
+                            <input type="text" id="cfg-hero-title" placeholder="Ecosistema Acuático, Peces Seleccionados y Fabricación a Medida"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Subtítulo / Descripción de Portada</label>
+                            <textarea id="cfg-hero-subtitle" rows="2"
+                                class="w-full px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white"></textarea>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-300">Imagen de Fondo de la Portada (Foto de tu tienda o acuario)</label>
+                            <div class="relative h-28 rounded-xl overflow-hidden border border-abyssBorder bg-abyss">
+                                <img id="cfg-hero-bg-preview" src="" alt="Vista previa portada" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-black/40 flex items-center justify-center gap-2 p-2">
+                                    <label class="px-3.5 py-2 rounded-xl bg-emerald-500 text-abyss font-extrabold text-xs cursor-pointer shadow-lg">
+                                        📁 Cambiar Imagen
+                                        <input type="file" accept="image/*" class="hidden" onchange="handleHeroBgUpload(event)">
+                                    </label>
+                                    <button type="button" onclick="resetHeroBg()" class="px-3 py-2 rounded-xl bg-abyss/90 text-white border border-abyssBorder text-xs font-bold">
+                                        Restaurar Fondo
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="text" id="cfg-hero-bg-url" placeholder="O pega aquí una URL o captura (Ctrl+V) para el fondo"
+                                oninput="previewHeroBgFromUrl()"
+                                onpaste="handleHeroBgPaste(event)"
+                                class="w-full px-3.5 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque C: Ubicación Física y Google Maps -->
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-5 sm:p-6 space-y-4">
+                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <span>📍</span> Ubicación de la Tienda y Enlace de Google Maps
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Dirección y Horario de Atención (Visible para clientes)</label>
+                            <input type="text" id="cfg-store-address" placeholder="Ej: Av. Abancay 450 - Galería Acuario, Stand 12 (Lun-Sáb 10am - 7pm)"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Enlace Directo de Google Maps (URL)</label>
+                            <input type="url" id="cfg-store-maps-url" placeholder="https://maps.app.goo.gl/... o https://maps.google.com/..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button onclick="saveIdentityAndLocation()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm shadow-lg shadow-emerald-500/20">
+                            💾 Guardar Identidad, Portada y Ubicación
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 4: WHATSAPP, VIDRIO Y RESPALDO -->
+            <div id="admin-tab-settings" class="admin-tab-content hidden mt-6 space-y-6">
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-6 space-y-4 max-w-2xl">
+                    <h3 class="text-base font-extrabold text-white">Configuración de Contacto y Cotizador</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Número de WhatsApp de la Tienda (con código de país, sin +)</label>
+                        <input type="text" id="cfg-wa-number" placeholder="51999999999"
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Enlace de Invitación al Grupo de WhatsApp (Diagnóstico / Comunidad)</label>
+                        <input type="url" id="cfg-wa-group" placeholder="https://chat.whatsapp.com/..."
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Tarifa por cm² de Vidrio (para Cotizador de Peceras en S/)</label>
+                        <input type="number" step="0.001" id="cfg-glass-rate" placeholder="0.014"
+                            class="w-full px-4 py-3 rounded-xl bg-abyss border border-abyssBorder text-sm text-white">
+                    </div>
+                    <button onclick="saveContactSettings()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-abyss font-extrabold text-sm">
+                        💾 Guardar Configuración
+                    </button>
+                </div>
+
+                <div class="bg-[#1a1116] border border-rose-500/30 rounded-2xl p-6 space-y-3 max-w-2xl">
+                    <h3 class="text-base font-extrabold text-rose-300">Restaurar Catálogo de Fábrica</h3>
+                    <p class="text-xs text-slate-300">Si deseas volver a los datos iniciales de ejemplo de FISH &amp; PLANT, usa este botón.</p>
+                    <button onclick="restoreFactoryDefaults()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold text-xs">
+                        Restaurar Datos Iniciales
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA JAVASCRIPT COMPLETA Y PERSISTENCIA EN LOCALSTORAGE
+    ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'fish_and_plant_v3_data';
+        const DEFAULT_HERO_BG = 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=1920&q=80';
+
+        // Datos iniciales de fábrica
+        const FACTORY_DATA = {
+            settings: {
+                brandName: 'FISH & PLANT',
+                brandSubtitle: 'Acuariofilia & Paisajismo',
+                logoDataUrl: '', // vacío = usa ícono F&P por defecto
+                heroTitle: 'Ecosistema Acuático, Peces Seleccionados y Fabricación a Medida',
+                heroSubtitle: 'Encuentra peces saludables por línea genética, plantas emergidas y sumergidas libres de algas, insumos de abonado exacto y urnas fabricadas a la medida de tu espacio.',
+                heroBgUrl: DEFAULT_HERO_BG,
+                storeAddress: 'Av. Abancay / Galerías de Acuariofilia — Cercado de Lima (Lun a Sáb 10:00 a.m. - 7:30 p.m.)',
+                storeMapsUrl: 'https://maps.google.com/?q=Cercado+de+Lima',
+                waNumber: '51999999999',
+                waGroup: 'https://chat.whatsapp.com/',
+                glassRatePerCm2: 0.014
+            },
+            banners: [
+                {
+                    id: 'b1',
+                    badge: '✨ RECIÉN LLEGADO',
+                    title: 'Lote Importado: Anubias Nana Petite & Bucephalandras',
+                    desc: 'Cultivadas en emergido 100% libres de algas y caracoles. Ideales para amarrar en troncos y rocas volcánicas.',
+                    photos: [
+                        'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=800&q=80',
+                        'https://images.unsplash.com/photo-1509914398892-963f53e6e2f1?auto=format&fit=crop&w=800&q=80'
+                    ]
+                },
+                {
+                    id: 'b2',
+                    badge: '🔥 OFERTA SEMANAL',
+                    title: 'Pack Cardumen Tetra Cardenal + Corydoras Panda',
+                    desc: 'Peces cuarentenados, activos y comiendo hojuela y alimento vivo. Llévate 10 Cardenales + 4 Corydoras con descuento.',
+                    photos: [
+                        'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=800&q=80'
+                    ]
+                },
+                {
+                    id: 'b3',
+                    badge: '🧪 INSUMOS VIVOS',
+                    title: 'Sulfato de Potasio + Cepas de Pulga de Agua (Daphnia)',
+                    desc: 'Evita huecos en tus helechos y dale alimento vivo proteico a tus Bettas, Colisas y Guppys.',
+                    photos: [
+                        'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80'
+                    ]
+                }
+            ],
+            products: [
+                {
+                    id: 'p1',
+                    name: 'Corydoras Seleccionadas',
+                    sciName: 'Corydoras sp.',
+                    category: 'Peces',
+                    desc: 'Peces de fondo pacíficos y acorazados. Deben mantenerse en grupos de mínimo 4 a 6 ejemplares sobre arena fina o grava suave sin aristas.',
+                    image: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80',
+                    specs: { temp: '22°C – 26°C', ph: '6.5 – 7.4', minTank: '40 Litros', behavior: 'Pacífico (Cardumen)' },
+                    lines: [
+                        { name: 'Corydora Paleatus / Pimienta', price: 6.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Corydora Albina', price: 7.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Corydora Panda', price: 14.00, status: '¡Nuevo!', location: 'En Tienda' },
+                        { name: 'Corydora Sterbai', price: 18.00, status: 'A Pedido', location: 'A Pedido' }
+                    ]
+                },
+                {
+                    id: 'p2',
+                    name: 'Guppys de Línea y Comerciales',
+                    sciName: 'Poecilia reticulata',
+                    category: 'Peces',
+                    desc: 'Nadadores activos de zona alta. Recomendamos mantener solo machos coloridos para evitar sobrepoblación o proporción 1 macho por cada 2–3 hembras.',
+                    image: 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=800&q=80',
+                    specs: { temp: '23°C – 27°C', ph: '7.0 – 7.8', minTank: '30 Litros', behavior: 'Pacífico / Activo' },
+                    lines: [
+                        { name: 'Trío Guppy Selección Comercial (3 uds)', price: 5.00, status: 'Oferta', location: 'En Tienda' },
+                        { name: 'Guppy Línea Dumbo Red Tail (Macho)', price: 12.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Guppy Full Black / Panda Línea', price: 15.00, status: '¡Nuevo!', location: 'En Almacén' }
+                    ]
+                },
+                {
+                    id: 'p3',
+                    name: 'Colisa Lalia (Gurami Enano)',
+                    sciName: 'Trichogaster lalia',
+                    category: 'Peces',
+                    desc: 'Pez laberíntido protagonista ideal para acuarios plantados. Admira las plantas flotantes y de superficie. Mantener 1 solo macho por tanque.',
+                    image: 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=800&q=80',
+                    specs: { temp: '24°C – 28°C', ph: '6.2 – 7.4', minTank: '50 Litros', behavior: 'Territorial suave' },
+                    lines: [
+                        { name: 'Colisa Lalia Clásica / Sunset (Macho)', price: 18.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Colisa Azul Cobalto / Neón', price: 22.00, status: 'Disponible', location: 'En Tienda' }
+                    ]
+                },
+                {
+                    id: 'p4',
+                    name: 'Gambas Neocaridina',
+                    sciName: 'Neocaridina davidi',
+                    category: 'Gambas y Caracoles',
+                    desc: 'Excelentes limpiadoras de biofilm y restos de alimento. Se reproducen fácilmente entre musgos y rocas dragón.',
+                    image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
+                    specs: { temp: '20°C – 26°C', ph: '6.6 – 7.6', minTank: '15 Litros', behavior: '100% Pacífico' },
+                    lines: [
+                        { name: 'Gambas Comerciales / Mix (5 uds)', price: 10.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Red Cherry / Sakura Grado Alto', price: 6.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Blue Dream / Black Rose Línea Pura', price: 10.00, status: '¡Nuevo!', location: 'En Almacén' }
+                    ]
+                },
+                {
+                    id: 'p5',
+                    name: 'Anubias y Helechos Epífitos',
+                    sciName: 'Anubias barteri / Microsorum',
+                    category: 'Plantas',
+                    desc: 'No se entierran en el sustrato; su rizoma debe ir amarrado o pegado a troncos y rocas. Cero CO₂ necesario.',
+                    image: 'https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=800&q=80',
+                    specs: { temp: '20°C – 28°C', ph: '6.0 – 7.8', minTank: 'Cualquiera', behavior: 'Luz Baja - Media' },
+                    lines: [
+                        { name: 'Helecho de Java (Porción enraizada)', price: 10.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Anubia Barteri var. Nana (Vaso)', price: 40.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Anubia Nana Petite Importada (Vaso)', price: 50.00, status: '¡Nuevo!', location: 'En Tienda' },
+                        { name: 'Musgo Christmas / Java (Porción)', price: 8.00, status: 'Disponible', location: 'En Tienda' }
+                    ]
+                },
+                {
+                    id: 'p6',
+                    name: 'Abonos, Químicos y Alimento Vivo',
+                    sciName: 'Suplementos para Acuario Plantado',
+                    category: 'Abonos y Tratamientos',
+                    desc: 'Nutrición líquida y radicular dosificada para acuarios sin CO₂, tratamientos preventivos y alimento vivo.',
+                    image: 'https://images.unsplash.com/photo-1509914398892-963f53e6e2f1?auto=format&fit=crop&w=800&q=80',
+                    specs: { temp: 'Ambiente', ph: 'Neutro', minTank: 'Dosis exacta', behavior: 'Seguro Gambas' },
+                    lines: [
+                        { name: 'Sulfato de Potasio (Gotero 30 ml)', price: 3.50, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Pastillas Nutritivas Root Tabs (6 uds)', price: 8.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Azul de Metileno / Anticloro (30 ml)', price: 4.00, status: 'Disponible', location: 'En Tienda' },
+                        { name: 'Cepa Pulga de Agua (Daphnia) Viva', price: 6.00, status: 'Disponible', location: 'En Almacén' }
+                    ]
+                }
+            ]
+        };
+
+        // Estado global de la aplicación
+        let appData = loadAppData();
+        let currentCategoryFilter = 'all';
+        let tempBannerPhotos = [];
+
+        // Datos del Configurador "Arma tu Acuario"
+        const BOSS_RULES = {
+            colisa: {
+                name: 'Colisa Lalia',
+                price: 18,
+                minLiters: 50,
+                structures: [
+                    { label: '1 Macho Protagonista (Recomendado)', count: 1 },
+                    { label: 'Harén: 1 Macho + 2 Hembras (Mín. 75L)', count: 3 }
+                ],
+                note: '💡 Regla biológica: Nunca juntes dos machos de Colisa Lalia; elige 1 solo macho o 1 macho + 2 hembras.',
+                incompatibleWith: ['betta', 'goldfish']
+            },
+            betta: {
+                name: 'Betta Splendens Macho',
+                price: 25,
+                minLiters: 25,
+                structures: [
+                    { label: '1 Ejemplar Solitario (Estricto)', count: 1 }
+                ],
+                note: '⚠️ Regla estricta: El Betta macho debe ir 1 solo ejemplar. Evita guppys de cola larga y colisas.',
+                incompatibleWith: ['guppy', 'colisa', 'goldfish']
+            },
+            ramirezi: {
+                name: 'Ramirezi Alemán / Eléctrico',
+                price: 22,
+                minLiters: 55,
+                structures: [
+                    { label: '1 Ejemplar Protagonista', count: 1 },
+                    { label: '1 Pareja Confirmada (Macho + Hembra)', count: 2 }
+                ],
+                note: '💡 Cíclido enano pacífico de fondo. Requiere temperatura estable (26–28°C) y agua madura.',
+                incompatibleWith: ['goldfish']
+            },
+            apistogramma: {
+                name: 'Apistogramma Cacatuoides',
+                price: 35,
+                minLiters: 60,
+                structures: [
+                    { label: '1 Macho Protagonista', count: 1 },
+                    { label: '1 Pareja (Macho + Hembra)', count: 2 },
+                    { label: 'Harén: 1 Macho + 2 Hembras (Mín. 80L)', count: 3 }
+                ],
+                note: '💡 Necesita cuevas de roca dragón o coco en el fondo para marcar territorio sin molestar arriba.',
+                incompatibleWith: ['goldfish']
+            },
+            escalar: {
+                name: 'Pez Escalar / Ángel',
+                price: 15,
+                minLiters: 100,
+                structures: [
+                    { label: '1 Ejemplar Juvenil', count: 1 },
+                    { label: 'Grupo Juvenil (4 ejemplares - Mín. 140L)', count: 4 }
+                ],
+                note: '📏 Requiere urnas altas (mínimo 45–50 cm de alto). De adulto puede cazar gambas muy pequeñas.',
+                incompatibleWith: ['goldfish']
+            }
+        };
+
+        const COMPANIONS_CATALOG = [
+            { id: 'cardenal', name: 'Cardumen Tetra Cardenal (6 uds)', price: 24, liters: 20, step: 1, max: 5, warnIfBoss: [] },
+            { id: 'corydora', name: 'Grupo Corydoras Panda/Paleatus (4 uds)', price: 32, liters: 20, step: 1, max: 4, warnIfBoss: [] },
+            { id: 'otocinclus', name: 'Otocinclus Come-Algas (3 uds)', price: 15, liters: 10, step: 1, max: 4, warnIfBoss: [] },
+            { id: 'guppy', name: 'Trío Guppys Seleccionados (3 uds)', price: 12, liters: 15, step: 1, max: 4, warnIfBoss: ['betta'] },
+            { id: 'gambas', name: 'Colonia Gambas Neocaridina (5 uds)', price: 15, liters: 5, step: 1, max: 6, warnIfBoss: ['escalar'] },
+            { id: 'goldfish', name: 'Goldfish / Bailarina (Agua Fría)', price: 14, liters: 40, step: 1, max: 3, warnIfBoss: ['colisa', 'betta', 'ramirezi', 'apistogramma', 'escalar'] }
+        ];
+
+        const EXTRAS_CATALOG = [
+            { id: 'anubia', name: 'Anubia Nana + Tronco Curado', price: 38 },
+            { id: 'musgo', name: 'Roca Volcánica con Musgo Navidad', price: 15 },
+            { id: 'flotantes', name: 'Porción Salvinia / Pothos Filtrante', price: 6 },
+            { id: 'sustrato', name: 'Pack Grava Inerte + Root Tabs', price: 22 },
+            { id: 'potasio', name: 'Gotero Sulfato de Potasio 30ml', price: 3.5 }
+        ];
+
+        let builderState = {
+            mode: 'boss',
+            bossId: 'colisa',
+            bossCount: 1,
+            companions: { cardenal: 1, corydora: 1 },
+            extras: { musgo: true, potasio: true }
+        };
+
+        // =====================================================================
+        // PERSISTENCIA Y APLICACIÓN DE IDENTIDAD / PORTADA / UBICACIÓN
+        // =====================================================================
+        function loadAppData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(FACTORY_DATA));
+                const parsed = JSON.parse(raw);
+                // Merge seguro para asegurar campos nuevos
+                return {
+                    settings: { ...FACTORY_DATA.settings, ...(parsed.settings || {}) },
+                    banners: Array.isArray(parsed.banners) ? parsed.banners : FACTORY_DATA.banners,
+                    products: Array.isArray(parsed.products) ? parsed.products : FACTORY_DATA.products
+                };
+            } catch (e) {
+                console.error('Error cargando localStorage:', e);
+                return JSON.parse(JSON.stringify(FACTORY_DATA));
+            }
+        }
+
+        function saveAppData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('⚠️ Espacio lleno en navegador. Usa imágenes más ligeras.', 'error');
+            }
+        }
+
+        function applyStoreIdentityAndLocation() {
+            const s = appData.settings;
+            // Título de página
+            document.title = `${s.brandName} — ${s.brandSubtitle}`;
+
+            // Header Brand Name (resalta '&' si existe)
+            const headerTitleEl = document.getElementById('header-brand-title');
+            if (s.brandName.includes('&')) {
+                const parts = s.brandName.split('&');
+                headerTitleEl.innerHTML = `${escapeHtml(parts[0])}<span class="text-emerald-400">&amp;</span>${escapeHtml(parts.slice(1).join('&'))}`;
+            } else {
+                headerTitleEl.textContent = s.brandName;
+            }
+            document.getElementById('header-brand-subtitle').textContent = s.brandSubtitle;
+            document.getElementById('footer-brand-name').textContent = s.brandName;
+
+            // Header Logo (imagen subida o ícono F&P)
+            const logoBox = document.getElementById('header-logo-box');
+            if (s.logoDataUrl) {
+                logoBox.innerHTML = `<img src="${s.logoDataUrl}" alt="${escapeHtml(s.brandName)}" class="w-full h-full object-cover rounded-[14px]">`;
+            } else {
+                logoBox.innerHTML = `<div class="w-full h-full rounded-[14px] bg-[#071318]/20 flex items-center justify-center text-abyss font-extrabold text-lg tracking-tight">F&amp;P</div>`;
+            }
+
+            // Portada (Hero)
+            document.getElementById('hero-main-title').textContent = s.heroTitle;
+            document.getElementById('hero-main-subtitle').textContent = s.heroSubtitle;
+            const heroBg = document.getElementById('hero-bg-image');
+            heroBg.src = s.heroBgUrl || DEFAULT_HERO_BG;
+
+            // Ubicación y Google Maps al final de la página y footer
+            document.getElementById('store-location-text').textContent = s.storeAddress;
+            document.getElementById('store-location-card-sub').textContent = s.storeAddress;
+            const mapsUrl = s.storeMapsUrl || 'https://maps.google.com';
+            document.getElementById('store-maps-link').href = mapsUrl;
+            document.getElementById('store-maps-card-link').href = mapsUrl;
+            document.getElementById('footer-maps-link').href = mapsUrl;
+        }
+
+        // =====================================================================
+        // RENDERIZADO DE BANNERS
+        // =====================================================================
+        function renderBanners() {
+            const container = document.getElementById('banners-grid');
+            if (!appData.banners.length) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 bg-abyssCard rounded-2xl border border-abyssBorder">No hay anuncios activos en este momento.</div>`;
+                return;
+            }
+
+            container.innerHTML = appData.banners.map(b => {
+                const photos = (b.photos && b.photos.length) ? b.photos : ['https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT'];
+                const mainPhoto = photos[0];
+                const extraThumbs = photos.slice(1).map((ph, idx) => `
+                    <img src="${ph}" onclick="openLightbox('${ph}', '${escapeHtml(b.title)} (${idx + 2}/${photos.length})')" 
+                         class="w-12 h-12 rounded-xl object-cover border border-abyssBorder hover:border-emerald-400 cursor-pointer transition-transform hover:scale-105" alt="Foto adicional">
+                `).join('');
+
+                return `
+                <article class="bg-abyssCard border border-abyssBorder hover:border-emerald-500/40 rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg transition-all group">
+                    <div>
+                        <div class="relative h-52 bg-abyss overflow-hidden cursor-zoom-in" onclick="openLightbox('${mainPhoto}', '${escapeHtml(b.title)}')">
+                            <img src="${mainPhoto}" onerror="this.src='https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT'" alt="${escapeHtml(b.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-abyss/90 backdrop-blur-md border border-emerald-500/40 text-emerald-300 text-xs font-extrabold shadow">
+                                ${escapeHtml(b.badge)}
+                            </span>
+                            ${photos.length > 1 ? `<span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[11px] font-bold">📷 ${photos.length} fotos</span>` : ''}
+                        </div>
+                        <div class="p-5 space-y-2.5">
+                            <h3 class="text-lg font-extrabold text-white leading-snug">${escapeHtml(b.title)}</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(b.desc)}</p>
+                            ${extraThumbs ? `<div class="flex items-center gap-2 pt-2">${extraThumbs}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2">
+                        <button onclick="openDirectWhatsApp('Hola ${escapeHtml(appData.settings.brandName)}, me interesa la novedad: ${escapeHtml(b.title)}')" 
+                            class="w-full py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/35 font-bold text-xs sm:text-sm transition-all">
+                            💬 Consultar Disponibilidad
+                        </button>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // =====================================================================
+        // RENDERIZADO DE CATÁLOGO JERÁRQUICO Y LÍNEAS
+        // =====================================================================
+        function setCategoryFilter(cat) {
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-abyss transition-all';
+                } else {
+                    btn.className = 'cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyssCard text-slate-300 border border-abyssBorder hover:border-emerald-500/40 transition-all';
+                }
+            });
+            renderCatalog();
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case '¡Nuevo!': return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+                case 'Oferta': return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                case 'A Pedido': return 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+                case 'Agotado': return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                default: return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+            }
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalog-grid');
+            const search = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+            const locFilter = document.getElementById('catalog-location-filter').value;
+
+            const filtered = appData.products.filter(p => {
+                const matchCat = currentCategoryFilter === 'all' || p.category === currentCategoryFilter;
+                const linesText = (p.lines || []).map(l => l.name).join(' ').toLowerCase();
+                const matchSearch = !search || p.name.toLowerCase().includes(search) || (p.sciName || '').toLowerCase().includes(search) || linesText.includes(search);
+                const matchLoc = locFilter === 'all' || (p.lines || []).some(l => l.location === locFilter);
+                return matchCat && matchSearch && matchLoc;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-abyssCard border border-abyssBorder rounded-3xl text-slate-400">No se encontraron especies o productos con ese filtro.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(prod => {
+                const lines = prod.lines || [];
+                const validPrices = lines.map(l => Number(l.price)).filter(n => !isNaN(n) && n > 0);
+                const minPrice = validPrices.length ? Math.min(...validPrices).toFixed(2) : '0.00';
+
+                const linesHtml = lines.map(line => `
+                    <div class="flex items-center justify-between gap-2 py-2 px-3 rounded-xl bg-abyss border border-abyssBorder/80 text-xs">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-100 truncate">${escapeHtml(line.name)}</div>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${getStatusBadgeClass(line.status)}">${escapeHtml(line.status)}</span>
+                                <span class="text-[10px] text-slate-400">${line.location === 'En Tienda' ? '🏪' : line.location === 'En Almacén' ? '📦' : '✈️'} ${escapeHtml(line.location)}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-extrabold text-emerald-400 text-sm">S/ ${Number(line.price).toFixed(2)}</span>
+                            <button onclick="openDirectWhatsApp('Hola, quisiera consultar por: ${escapeHtml(prod.name)} - ${escapeHtml(line.name)} (S/ ${Number(line.price).toFixed(2)})')" 
+                                title="Pedir esta línea por WhatsApp"
+                                class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-abyss transition-colors">
+                                💬
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                <div class="bg-abyssCard border border-abyssBorder hover:border-cyan-500/40 rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg transition-all">
+                    <div>
+                        <div class="relative h-48 bg-abyss cursor-pointer group" onclick="openProductModal('${prod.id}')">
+                            <img src="${prod.image}" onerror="this.src='https://placehold.co/800x450/0d1f26/06b6d4?text=FISH+%26+PLANT'" alt="${escapeHtml(prod.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-abyss/90 border border-abyssBorder text-[11px] font-bold text-cyan-300">
+                                ${escapeHtml(prod.category)}
+                            </span>
+                            <span class="absolute bottom-3 right-3 px-3 py-1 rounded-xl bg-emerald-500 text-abyss text-xs font-extrabold shadow">
+                                Desde S/ ${minPrice}
+                            </span>
+                        </div>
+
+                        <div class="p-5 space-y-3">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="text-lg font-extrabold text-white leading-tight">${escapeHtml(prod.name)}</h3>
+                                    <button onclick="openProductModal('${prod.id}')" class="text-xs text-cyan-400 hover:underline font-semibold shrink-0">Ficha ↗</button>
+                                </div>
+                                <p class="text-xs italic text-slate-400">${escapeHtml(prod.sciName || '')}</p>
+                            </div>
+
+                            <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed">${escapeHtml(prod.desc || '')}</p>
+
+                            <!-- Acordeón de Líneas / Variedades -->
+                            <div class="pt-2">
+                                <button onclick="toggleLinesAccordion('${prod.id}')" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-abyss hover:bg-abyssHover border border-abyssBorder text-xs font-bold text-emerald-300 transition-colors">
+                                    <span>📋 Ver ${lines.length} ${lines.length === 1 ? 'variedad y precio' : 'líneas / variedades'}</span>
+                                    <span id="acc-icon-${prod.id}">▼</span>
+                                </button>
+                                <div id="acc-body-${prod.id}" class="mt-2 space-y-2">
+                                    ${linesHtml}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleLinesAccordion(id) {
+            const body = document.getElementById(`acc-body-${id}`);
+            const icon = document.getElementById(`acc-icon-${id}`);
+            if (!body) return;
+            body.classList.toggle('hidden');
+            icon.textContent = body.classList.contains('hidden') ? '▶' : '▼';
+        }
+
+        // =====================================================================
+        // MODAL DE FICHA TÉCNICA
+        // =====================================================================
+        function openProductModal(prodId) {
+            const prod = appData.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            document.getElementById('modal-prod-img').src = prod.image;
+            document.getElementById('modal-prod-cat').textContent = prod.category;
+            document.getElementById('modal-prod-title').textContent = prod.name;
+            document.getElementById('modal-prod-sci').textContent = prod.sciName || '';
+            document.getElementById('modal-prod-desc').textContent = prod.desc || '';
+
+            const specs = prod.specs || { temp: '22°C – 27°C', ph: '6.5 – 7.5', minTank: '40L', behavior: 'Comunitario' };
+            document.getElementById('modal-prod-specs').innerHTML = `
+                <div><span class="text-slate-400 block">🌡️ Temperatura</span><strong class="text-white">${escapeHtml(specs.temp || '22-27°C')}</strong></div>
+                <div><span class="text-slate-400 block">💧 pH Ideal</span><strong class="text-white">${escapeHtml(specs.ph || '6.5-7.5')}</strong></div>
+                <div><span class="text-slate-400 block">📐 Urna / Dosis</span><strong class="text-cyan-300">${escapeHtml(specs.minTank || '40L')}</strong></div>
+            `;
+
+            document.getElementById('modal-prod-lines').innerHTML = (prod.lines || []).map(l => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-abyss border border-abyssBorder text-xs">
+                    <div>
+                        <span class="font-bold text-white">${escapeHtml(l.name)}</span>
+                        <span class="ml-2 px-2 py-0.5 rounded border text-[10px] ${getStatusBadgeClass(l.status)}">${escapeHtml(l.status)}</span>
+                        <span class="ml-1.5 text-slate-400">(${escapeHtml(l.location)})</span>
+                    </div>
+                    <span class="font-extrabold text-emerald-400 text-sm">S/ ${Number(l.price).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('modal-prod-wa-btn').onclick = () => {
+                openDirectWhatsApp(`Hola ${appData.settings.brandName}, me interesa ${prod.name}. ¿Qué líneas tienen disponibles hoy?`);
+            };
+
+            document.getElementById('modal-prod-builder-btn').onclick = () => {
+                closeProductModal();
+                document.getElementById('arma-acuario').scrollIntoView({ behavior: 'smooth' });
+            };
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // LIGHTBOX (VISOR AMPLIADO)
+        // =====================================================================
+        function openLightbox(src, caption) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption || '';
+            const lb = document.getElementById('lightbox-modal');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox-modal');
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+        }
+
+        // =====================================================================
+        // SECCIÓN TRAEMOS A PEDIDO
+        // =====================================================================
+        function fillOrderRequest(text) {
+            document.getElementById('order-item-input').value = text;
+            document.getElementById('order-item-input').focus();
+            showToast('✨ Pedido prellenado. Completa cantidad o envía directo.', 'info');
+        }
+
+        function sendCustomOrderWA() {
+            const item = document.getElementById('order-item-input').value.trim();
+            const qty = document.getElementById('order-qty-input').value.trim() || 'Por definir';
+            const tank = document.getElementById('order-tank-input').value.trim() || 'No especificado';
+            if (!item) {
+                showToast('⚠️ Escribe qué especie o producto deseas encargar.', 'error');
+                return;
+            }
+            const msg = `Hola ${appData.settings.brandName} ✈️ Quisiera cotizar un encargo A PEDIDO:\n• Producto/Especie: ${item}\n• Cantidad: ${qty}\n• Tamaño de mi acuario: ${tank}`;
+            openDirectWhatsApp(msg);
+        }
+
+        // =====================================================================
+        // CONFIGURADOR "ARMA TU ACUARIO PASO A PASO"
+        // =====================================================================
+        function initBuilder() {
+            onBossChange();
+            renderCompanionsAndExtras();
+            updateBuilder();
+        }
+
+        function setBuilderMode(mode) {
+            builderState.mode = mode;
+            const btnBoss = document.getElementById('mode-btn-boss');
+            const btnFree = document.getElementById('mode-btn-free');
+            const bossBox = document.getElementById('boss-selector-box');
+
+            if (mode === 'boss') {
+                btnBoss.className = 'p-4 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-left transition-all';
+                btnFree.className = 'p-4 rounded-xl border border-abyssBorder bg-abyss hover:bg-abyssHover text-left transition-all';
+                bossBox.classList.remove('hidden');
+            } else {
+                btnFree.className = 'p-4 rounded-xl border-2 border-cyan-500 bg-cyan-500/10 text-left transition-all';
+                btnBoss.className = 'p-4 rounded-xl border border-abyssBorder bg-abyss hover:bg-abyssHover text-left transition-all';
+                bossBox.classList.add('hidden');
+            }
+            renderCompanionsAndExtras();
+            updateBuilder();
+        }
+
+        function onBossChange() {
+            const bossId = document.getElementById('builder-boss-select').value;
+            builderState.bossId = bossId;
+            const rule = BOSS_RULES[bossId];
+            const structSelect = document.getElementById('builder-boss-structure');
+            structSelect.innerHTML = rule.structures.map(st => `<option value="${st.count}">${st.label}</option>`).join('');
+            document.getElementById('boss-rule-note').textContent = rule.note;
+            renderCompanionsAndExtras();
+            updateBuilder();
+        }
+
+        function renderCompanionsAndExtras() {
+            const compContainer = document.getElementById('builder-companions-list');
+            compContainer.innerHTML = COMPANIONS_CATALOG.map(c => {
+                const qty = builderState.companions[c.id] || 0;
+                const isConflict = builderState.mode === 'boss' && c.warnIfBoss.includes(builderState.bossId);
+                return `
+                <div class="p-3.5 rounded-xl bg-abyss border ${isConflict ? 'border-rose-500/50' : 'border-abyssBorder'} flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-bold text-white">${c.name}</div>
+                        <div class="text-[11px] text-emerald-400 font-semibold mt-0.5">S/ ${c.price.toFixed(2)} / pack</div>
+                        ${isConflict ? `<div class="text-[10px] text-rose-400 font-bold mt-0.5">⚠️ Incompatible con protagonista</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="changeCompanionQty('${c.id}', -1)" class="w-7 h-7 rounded-lg bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-white font-bold">-</button>
+                        <span class="w-5 text-center text-xs font-extrabold text-white">${qty}</span>
+                        <button onclick="changeCompanionQty('${c.id}', 1)" class="w-7 h-7 rounded-lg bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-emerald-400 font-bold">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const extContainer = document.getElementById('builder-extras-list');
+            extContainer.innerHTML = EXTRAS_CATALOG.map(e => {
+                const checked = !!builderState.extras[e.id];
+                return `
+                <label class="p-3.5 rounded-xl bg-abyss border ${checked ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-abyssBorder'} flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBuilderExtra('${e.id}')" class="w-4 h-4 accent-emerald-500 rounded">
+                        <span class="text-xs font-bold text-slate-200">${e.name}</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-emerald-400 shrink-0">S/ ${e.price.toFixed(2)}</span>
+                </label>`;
+            }).join('');
+        }
+
+        function changeCompanionQty(id, delta) {
+            const item = COMPANIONS_CATALOG.find(c => c.id === id);
+            const current = builderState.companions[id] || 0;
+            const next = Math.max(0, Math.min(item.max, current + delta));
+            builderState.companions[id] = next;
+            renderCompanionsAndExtras();
+            updateBuilder();
+        }
+
+        function toggleBuilderExtra(id) {
+            builderState.extras[id] = !builderState.extras[id];
+            renderCompanionsAndExtras();
+            updateBuilder();
+        }
+
+        function resetBuilder() {
+            builderState = {
+                mode: 'boss',
+                bossId: 'colisa',
+                bossCount: 1,
+                companions: {},
+                extras: {}
+            };
+            document.getElementById('builder-boss-select').value = 'colisa';
+            setBuilderMode('boss');
+            onBossChange();
+        }
+
+        function updateBuilder() {
+            let total = 0;
+            let liters = 20;
+            const items = [];
+            const alerts = [];
+
+            if (builderState.mode === 'boss') {
+                const rule = BOSS_RULES[builderState.bossId];
+                const count = parseInt(document.getElementById('builder-boss-structure').value || '1', 10);
+                builderState.bossCount = count;
+                const cost = rule.price * count;
+                total += cost;
+                liters = Math.max(liters, rule.minLiters + (count > 1 ? 20 : 0));
+                items.push({ label: `👑 ${rule.name} (x${count})`, price: cost });
+            }
+
+            COMPANIONS_CATALOG.forEach(c => {
+                const qty = builderState.companions[c.id] || 0;
+                if (qty > 0) {
+                    const cost = c.price * qty;
+                    total += cost;
+                    liters += c.liters * qty;
+                    items.push({ label: `${c.name} (x${qty})`, price: cost });
+
+                    if (builderState.mode === 'boss' && c.warnIfBoss.includes(builderState.bossId)) {
+                        alerts.push(`⚠️ Incompatibilidad: ${c.name} puede tener conflictos o ser atacado por ${BOSS_RULES[builderState.bossId].name}.`);
+                    }
+                    if (c.id === 'goldfish' && Object.keys(builderState.companions).some(k => k !== 'goldfish' && builderState.companions[k] > 0)) {
+                        alerts.push('⚠️ Temperatura incompatible: Los Goldfish son de agua fría y los tetras/corydoras son tropicales.');
+                    }
+                }
+            });
+
+            EXTRAS_CATALOG.forEach(e => {
+                if (builderState.extras[e.id]) {
+                    total += e.price;
+                    items.push({ label: `🌿 ${e.name}`, price: e.price });
+                }
+            });
+
+            // Render Alertas
+            const alertsBox = document.getElementById('builder-alerts');
+            if (alerts.length) {
+                alertsBox.innerHTML = alerts.map(a => `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-semibold">${a}</div>`).join('');
+            } else {
+                alertsBox.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs text-emerald-300 font-semibold">✅ Ecosistema 100% compatible y equilibrado.</div>`;
+            }
+
+            // Render Litraje y Equipo
+            document.getElementById('builder-liters').textContent = `${liters} Litros`;
+            const watts = Math.max(25, Math.round(liters / 25) * 25);
+            const flow = Math.max(200, liters * 5);
+            document.getElementById('builder-gear-rec').textContent = `Filtro ${flow} L/h + Termostato ${watts}W`;
+
+            // Render Lista
+            const listEl = document.getElementById('builder-summary-items');
+            if (!items.length) {
+                listEl.innerHTML = `<li class="text-slate-400 italic text-xs">Selecciona peces o plantas para armar tu lista.</li>`;
+            } else {
+                listEl.innerHTML = items.map(it => `
+                    <li class="flex items-center justify-between py-1.5 border-b border-abyssBorder/50">
+                        <span class="text-slate-200 text-xs">${it.label}</span>
+                        <span class="font-bold text-emerald-400 text-xs">S/ ${it.price.toFixed(2)}</span>
+                    </li>
+                `).join('');
+            }
+
+            document.getElementById('builder-total-price').textContent = `S/ ${total.toFixed(2)}`;
+        }
+
+        function sendBuilderToWhatsApp() {
+            const total = document.getElementById('builder-total-price').textContent;
+            const liters = document.getElementById('builder-liters').textContent;
+            const rows = Array.from(document.querySelectorAll('#builder-summary-items li')).map(li => '• ' + li.innerText.replace('\n', ' — ')).join('\n');
+            const msg = `Hola ${appData.settings.brandName} 🛠️ Armé este proyecto en su web:\n\n${rows}\n\n📐 Urna sugerida: ${liters}\n💰 Total estimado: ${total}\n¿Me confirman disponibilidad?`;
+            openDirectWhatsApp(msg);
+        }
+
+        // =====================================================================
+        // COTIZADOR DE PECERAS A MEDIDA (GROSOR BLOQUEADO POR SEGURIDAD)
+        // =====================================================================
+        function calculateTankQuote() {
+            const L = Math.max(10, parseFloat(document.getElementById('tank-length').value) || 60);
+            const W = Math.max(10, parseFloat(document.getElementById('tank-width').value) || 35);
+            const H = Math.max(10, parseFloat(document.getElementById('tank-height').value) || 40);
+            const silicone = document.getElementById('tank-silicone').value;
+
+            const liters = (L * W * H) / 1000;
+            // Base + 2 frontales + 2 laterales
+            const areaCm2 = (L * W) + 2 * (L * H) + 2 * (W * H);
+
+            // Cálculo estructural automático según altura (bloqueado en UI)
+            let thicknessText = '5 mm (Seguro hasta 32 cm alto)';
+            let thicknessMultiplier = 1.0;
+
+            if (H > 60 || L > 150) {
+                thicknessText = '10 mm + Tirantes (Alta presión)';
+                thicknessMultiplier = 1.75;
+            } else if (H > 45 || L > 100) {
+                thicknessText = '8 mm (Seguro hasta 60 cm alto)';
+                thicknessMultiplier = 1.35;
+            } else if (H > 32) {
+                thicknessText = '6 mm (Seguro hasta 45 cm alto)';
+                thicknessMultiplier = 1.12;
+            }
+
+            document.getElementById('tank-glass-readonly').value = thicknessText;
+
+            const rate = Number(appData.settings.glassRatePerCm2) || 0.014;
+            const siliconeExtra = silicone === 'negra' ? 15 : 0;
+            const estimatedPrice = (areaCm2 * rate * thicknessMultiplier) + siliconeExtra;
+
+            document.getElementById('quote-liters').textContent = `${liters.toFixed(1)} L`;
+            document.getElementById('quote-area').textContent = `${Math.round(areaCm2).toLocaleString()} cm²`;
+            document.getElementById('quote-price').textContent = `S/ ${estimatedPrice.toFixed(2)}`;
+        }
+
+        function sendTankQuoteWA() {
+            const L = document.getElementById('tank-length').value;
+            const W = document.getElementById('tank-width').value;
+            const H = document.getElementById('tank-height').value;
+            const glass = document.getElementById('tank-glass-readonly').value;
+            const sil = document.getElementById('tank-silicone').value;
+            const liters = document.getElementById('quote-liters').textContent;
+            const price = document.getElementById('quote-price').textContent;
+
+            const msg = `Hola ${appData.settings.brandName} 📐 Quisiera mandar a fabricar una pecera a medida:\n• Medidas: ${L} × ${W} × ${H} cm (${liters})\n• Vidrio recomendado: ${glass}\n• Silicona: ${sil}\n• Estimado web: ${price}`;
+            openDirectWhatsApp(msg);
+        }
+
+        // =====================================================================
+        // PANEL DE ADMINISTRACIÓN (4 PESTAÑAS)
+        // =====================================================================
+        function openAdminAuth() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-pin-error').classList.add('hidden');
+            const m = document.getElementById('admin-auth-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+        }
+
+        function closeAdminAuth() {
+            const m = document.getElementById('admin-auth-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === '4829') {
+                closeAdminAuth();
+                openAdminPanel();
+            } else {
+                document.getElementById('admin-pin-error').classList.remove('hidden');
+            }
+        }
+
+        function openAdminPanel() {
+            document.getElementById('admin-panel-heading').textContent = `Panel de Administración — ${appData.settings.brandName}`;
+            // Cargar datos en Pestaña 3 (Identidad, Portada y Ubicación)
+            const s = appData.settings;
+            document.getElementById('cfg-brand-name').value = s.brandName;
+            document.getElementById('cfg-brand-subtitle').value = s.brandSubtitle;
+            document.getElementById('cfg-hero-title').value = s.heroTitle;
+            document.getElementById('cfg-hero-subtitle').value = s.heroSubtitle;
+            document.getElementById('cfg-hero-bg-url').value = s.heroBgUrl;
+            document.getElementById('cfg-hero-bg-preview').src = s.heroBgUrl || DEFAULT_HERO_BG;
+            document.getElementById('cfg-store-address').value = s.storeAddress;
+            document.getElementById('cfg-store-maps-url').value = s.storeMapsUrl;
+            renderAdminLogoPreview();
+
+            // Cargar datos en Pestaña 4 (WhatsApp, Vidrio y Respaldo)
+            document.getElementById('cfg-wa-number').value = s.waNumber;
+            document.getElementById('cfg-wa-group').value = s.waGroup;
+            document.getElementById('cfg-glass-rate').value = s.glassRatePerCm2;
+
+            // Inicializar formularios de productos y banners
+            resetProductForm();
+            renderAdminProductsList();
+            resetBannerForm();
+            renderAdminBannersList();
+
+            document.getElementById('admin-panel-modal').classList.remove('hidden');
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('admin-panel-modal').classList.add('hidden');
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white';
+            });
+            document.getElementById(`admin-tab-btn-${tabName}`).className = 'admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-abyssCard text-emerald-400 border border-emerald-500/40';
+        }
+
+        // --- Gestión Pestaña 3: Logo, Portada y Ubicación ---
+        function renderAdminLogoPreview() {
+            const box = document.getElementById('admin-logo-preview-box');
+            if (appData.settings.logoDataUrl) {
+                box.innerHTML = `<img src="${appData.settings.logoDataUrl}" class="w-full h-full object-cover rounded-[14px]" alt="Logo">`;
+            } else {
+                box.innerHTML = `<div class="w-full h-full rounded-[14px] bg-[#071318]/20 flex items-center justify-center text-abyss font-extrabold text-xl">F&amp;P</div>`;
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 300, 300, (dataUrl) => {
+                appData.settings.logoDataUrl = dataUrl;
+                renderAdminLogoPreview();
+                showToast('🖼️ Logo cargado. Haz clic en "Guardar Identidad..." para aplicar.', 'info');
+            });
+        }
+
+        function handleLogoPaste(event) {
+            const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const blob = item.getAsFile();
+                    compressImageFile(blob, 300, 300, (dataUrl) => {
+                        appData.settings.logoDataUrl = dataUrl;
+                        renderAdminLogoPreview();
+                        document.getElementById('cfg-logo-paste-input').value = 'Imagen pegada lista ✔';
+                        showToast('📋 Logo pegado desde portapapeles.', 'info');
+                    });
+                    return;
+                }
+            }
+        }
+
+        function resetStoreLogo() {
+            appData.settings.logoDataUrl = '';
+            document.getElementById('cfg-logo-paste-input').value = '';
+            renderAdminLogoPreview();
+            showToast('Logo restaurado al ícono F&P.', 'info');
+        }
+
+        function handleHeroBgUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 1400, 800, (dataUrl) => {
+                document.getElementById('cfg-hero-bg-url').value = dataUrl;
+                document.getElementById('cfg-hero-bg-preview').src = dataUrl;
+                showToast('🖼️ Fondo de portada cargado.', 'info');
+            });
+        }
+
+        function handleHeroBgPaste(event) {
+            const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const blob = item.getAsFile();
+                    compressImageFile(blob, 1400, 800, (dataUrl) => {
+                        document.getElementById('cfg-hero-bg-url').value = dataUrl;
+                        document.getElementById('cfg-hero-bg-preview').src = dataUrl;
+                        showToast('📋 Imagen de portada pegada.', 'info');
+                    });
+                    return;
+                }
+            }
+        }
+
+        function previewHeroBgFromUrl() {
+            const url = document.getElementById('cfg-hero-bg-url').value.trim();
+            if (url) document.getElementById('cfg-hero-bg-preview').src = url;
+        }
+
+        function resetHeroBg() {
+            document.getElementById('cfg-hero-bg-url').value = DEFAULT_HERO_BG;
+            document.getElementById('cfg-hero-bg-preview').src = DEFAULT_HERO_BG;
+        }
+
+        function saveIdentityAndLocation() {
+            appData.settings.brandName = document.getElementById('cfg-brand-name').value.trim() || 'FISH & PLANT';
+            appData.settings.brandSubtitle = document.getElementById('cfg-brand-subtitle').value.trim() || 'Acuariofilia & Paisajismo';
+            appData.settings.heroTitle = document.getElementById('cfg-hero-title').value.trim() || FACTORY_DATA.settings.heroTitle;
+            appData.settings.heroSubtitle = document.getElementById('cfg-hero-subtitle').value.trim() || FACTORY_DATA.settings.heroSubtitle;
+            appData.settings.heroBgUrl = document.getElementById('cfg-hero-bg-url').value.trim() || DEFAULT_HERO_BG;
+            appData.settings.storeAddress = document.getElementById('cfg-store-address').value.trim() || FACTORY_DATA.settings.storeAddress;
+            appData.settings.storeMapsUrl = document.getElementById('cfg-store-maps-url').value.trim() || 'https://maps.google.com';
+
+            saveAppData();
+            applyStoreIdentityAndLocation();
+            document.getElementById('admin-panel-heading').textContent = `Panel de Administración — ${appData.settings.brandName}`;
+            showToast('✅ Identidad, portada y ubicación guardadas con éxito.', 'success');
+        }
+
+        // --- Gestión Pestaña 1: Productos y Líneas ---
+        function addLineRow(line = { name: '', price: '', status: 'Disponible', location: 'En Tienda' }) {
+            const container = document.getElementById('prod-lines-editor');
+            const row = document.createElement('div');
+            row.className = 'line-editor-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-abyss p-2.5 rounded-xl border border-abyssBorder';
+            row.innerHTML = `
+                <input type="text" placeholder="Nombre de línea / variedad" value="${escapeHtml(line.name)}" class="line-name sm:col-span-5 px-3 py-2 rounded-lg bg-abyssCard border border-abyssBorder text-xs text-white">
+                <input type="number" step="0.5" placeholder="Precio S/" value="${line.price}" class="line-price sm:col-span-2 px-3 py-2 rounded-lg bg-abyssCard border border-abyssBorder text-xs text-emerald-400 font-bold">
+                <select class="line-status sm:col-span-2 px-2.5 py-2 rounded-lg bg-abyssCard border border-abyssBorder text-xs text-white">
+                    <option value="Disponible" ${line.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                    <option value="¡Nuevo!" ${line.status === '¡Nuevo!' ? 'selected' : ''}>¡Nuevo!</option>
+                    <option value="Oferta" ${line.status === 'Oferta' ? 'selected' : ''}>Oferta</option>
+                    <option value="A Pedido" ${line.status === 'A Pedido' ? 'selected' : ''}>A Pedido</option>
+                    <option value="Agotado" ${line.status === 'Agotado' ? 'selected' : ''}>Agotado</option>
+                </select>
+                <select class="line-location sm:col-span-2 px-2.5 py-2 rounded-lg bg-abyssCard border border-abyssBorder text-xs text-white">
+                    <option value="En Tienda" ${line.location === 'En Tienda' ? 'selected' : ''}>🏪 En Tienda</option>
+                    <option value="En Almacén" ${line.location === 'En Almacén' ? 'selected' : ''}>📦 En Almacén</option>
+                    <option value="A Pedido" ${line.location === 'A Pedido' ? 'selected' : ''}>✈️ A Pedido</option>
+                </select>
+                <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">✕</button>
+            `;
+            container.appendChild(row);
+        }
+
+        function resetProductForm() {
+            document.getElementById('edit-prod-id').value = '';
+            document.getElementById('prod-form-title').textContent = '+ Agregar Nueva Especie / Producto';
+            document.getElementById('prod-form-cancel-btn').classList.add('hidden');
+            document.getElementById('prod-name-input').value = '';
+            document.getElementById('prod-sci-input').value = '';
+            document.getElementById('prod-cat-input').value = 'Peces';
+            document.getElementById('prod-desc-input').value = '';
+            document.getElementById('prod-img-input').value = '';
+            document.getElementById('prod-img-preview').classList.add('hidden');
+            document.getElementById('prod-lines-editor').innerHTML = '';
+            addLineRow();
+        }
+
+        function editProductInAdmin(id) {
+            const p = appData.products.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('edit-prod-id').value = p.id;
+            document.getElementById('prod-form-title').textContent = `✏️ Editando: ${p.name}`;
+            document.getElementById('prod-form-cancel-btn').classList.remove('hidden');
+            document.getElementById('prod-name-input').value = p.name;
+            document.getElementById('prod-sci-input').value = p.sciName || '';
+            document.getElementById('prod-cat-input').value = p.category;
+            document.getElementById('prod-desc-input').value = p.desc || '';
+            document.getElementById('prod-img-input').value = p.image || '';
+            if (p.image) {
+                const prev = document.getElementById('prod-img-preview');
+                prev.src = p.image;
+                prev.classList.remove('hidden');
+            }
+            const editor = document.getElementById('prod-lines-editor');
+            editor.innerHTML = '';
+            (p.lines || []).forEach(l => addLineRow(l));
+            document.getElementById('admin-tab-products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function saveProductFromForm() {
+            const name = document.getElementById('prod-name-input').value.trim();
+            if (!name) {
+                showToast('⚠️ Ingresa el nombre de la especie o producto.', 'error');
+                return;
+            }
+            const lineRows = Array.from(document.querySelectorAll('.line-editor-row'));
+            const lines = lineRows.map(r => ({
+                name: r.querySelector('.line-name').value.trim(),
+                price: parseFloat(r.querySelector('.line-price').value) || 0,
+                status: r.querySelector('.line-status').value,
+                location: r.querySelector('.line-location').value
+            })).filter(l => l.name);
+
+            if (!lines.length) {
+                showToast('⚠️ Agrega al menos una línea o variedad con precio.', 'error');
+                return;
+            }
+
+            const editId = document.getElementById('edit-prod-id').value;
+            const imgVal = document.getElementById('prod-img-input').value.trim() || 'https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT';
+
+            const newObj = {
+                id: editId || 'p_' + Date.now(),
+                name,
+                sciName: document.getElementById('prod-sci-input').value.trim(),
+                category: document.getElementById('prod-cat-input').value,
+                desc: document.getElementById('prod-desc-input').value.trim(),
+                image: imgVal,
+                specs: editId ? (appData.products.find(x => x.id === editId)?.specs || {}) : { temp: '22°C – 27°C', ph: '6.5 – 7.5', minTank: '40L', behavior: 'Comunitario' },
+                lines
+            };
+
+            if (editId) {
+                const idx = appData.products.findIndex(x => x.id === editId);
+                if (idx !== -1) appData.products[idx] = newObj;
+            } else {
+                appData.products.unshift(newObj);
+            }
+
+            saveAppData();
+            renderCatalog();
+            renderAdminProductsList();
+            resetProductForm();
+            showToast('✅ Especie y líneas guardadas.', 'success');
+        }
+
+        function deleteProductFromAdmin(id) {
+            appData.products = appData.products.filter(p => p.id !== id);
+            saveAppData();
+            renderCatalog();
+            renderAdminProductsList();
+            showToast('🗑️ Especie eliminada del catálogo.', 'info');
+        }
+
+        function renderAdminProductsList() {
+            const container = document.getElementById('admin-products-list');
+            container.innerHTML = appData.products.map(p => `
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <img src="${p.image}" onerror="this.src='https://placehold.co/100x100/0d1f26/10b981?text=F%26P'" class="w-14 h-14 rounded-xl object-cover border border-abyssBorder shrink-0">
+                        <div>
+                            <div class="font-bold text-white text-sm">${escapeHtml(p.name)} <span class="text-xs font-normal text-cyan-400">(${escapeHtml(p.category)})</span></div>
+                            <div class="text-xs text-slate-400 mt-0.5">${(p.lines || []).length} líneas: ${(p.lines || []).map(l => `${l.name} (S/${l.price})`).join(' • ')}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editProductInAdmin('${p.id}')" class="px-3.5 py-2 rounded-xl bg-abyss hover:bg-abyssHover border border-cyan-500/40 text-cyan-300 text-xs font-bold">✏️ Editar</button>
+                        <button onclick="deleteProductFromAdmin('${p.id}')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-bold">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Gestión Pestaña 2: Banners ---
+        function resetBannerForm() {
+            document.getElementById('edit-banner-id').value = '';
+            document.getElementById('banner-form-title').textContent = '+ Crear Banner de Novedad u Oferta';
+            document.getElementById('banner-form-cancel-btn').classList.add('hidden');
+            document.getElementById('banner-badge-input').value = '✨ RECIÉN LLEGADO';
+            document.getElementById('banner-title-input').value = '';
+            document.getElementById('banner-desc-input').value = '';
+            document.getElementById('banner-new-photo-input').value = '';
+            tempBannerPhotos = [];
+            renderTempBannerPhotos();
+        }
+
+        function renderTempBannerPhotos() {
+            const box = document.getElementById('banner-photos-preview-list');
+            box.innerHTML = tempBannerPhotos.map((src, idx) => `
+                <div class="relative group">
+                    <img src="${src}" class="w-20 h-14 object-cover rounded-xl border border-abyssBorder">
+                    <button type="button" onclick="tempBannerPhotos.splice(${idx},1); renderTempBannerPhotos();" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function addBannerPhotoFromUrl() {
+            const inp = document.getElementById('banner-new-photo-input');
+            const url = inp.value.trim();
+            if (!url) return;
+            tempBannerPhotos.push(url);
+            inp.value = '';
+            renderTempBannerPhotos();
+        }
+
+        function handleBannerPhotosUpload(event) {
+            const files = Array.from(event.target.files || []);
+            files.forEach(file => {
+                compressImageFile(file, 900, 600, (dataUrl) => {
+                    tempBannerPhotos.push(dataUrl);
+                    renderTempBannerPhotos();
+                });
+            });
+        }
+
+        function handleBannerPhotoPaste(event) {
+            const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const blob = item.getAsFile();
+                    compressImageFile(blob, 900, 600, (dataUrl) => {
+                        tempBannerPhotos.push(dataUrl);
+                        renderTempBannerPhotos();
+                        showToast('📋 Foto añadida al banner.', 'info');
+                    });
+                    return;
+                }
+            }
+        }
+
+        function editBannerInAdmin(id) {
+            const b = appData.banners.find(x => x.id === id);
+            if (!b) return;
+            document.getElementById('edit-banner-id').value = b.id;
+            document.getElementById('banner-form-title').textContent = `✏️ Editando Banner: ${b.title}`;
+            document.getElementById('banner-form-cancel-btn').classList.remove('hidden');
+            document.getElementById('banner-badge-input').value = b.badge;
+            document.getElementById('banner-title-input').value = b.title;
+            document.getElementById('banner-desc-input').value = b.desc;
+            tempBannerPhotos = [...(b.photos || [])];
+            renderTempBannerPhotos();
+        }
+
+        function saveBannerFromForm() {
+            const title = document.getElementById('banner-title-input').value.trim();
+            if (!title) {
+                showToast('⚠️ Escribe un título para el banner.', 'error');
+                return;
+            }
+            const editId = document.getElementById('edit-banner-id').value;
+            const obj = {
+                id: editId || 'b_' + Date.now(),
+                badge: document.getElementById('banner-badge-input').value.trim() || '✨ NOVEDAD',
+                title,
+                desc: document.getElementById('banner-desc-input').value.trim(),
+                photos: tempBannerPhotos.length ? [...tempBannerPhotos] : ['https://placehold.co/800x450/0d1f26/10b981?text=FISH+%26+PLANT']
+            };
+
+            if (editId) {
+                const idx = appData.banners.findIndex(x => x.id === editId);
+                if (idx !== -1) appData.banners[idx] = obj;
+            } else {
+                appData.banners.unshift(obj);
+            }
+
+            saveAppData();
+            renderBanners();
+            renderAdminBannersList();
+            resetBannerForm();
+            showToast('✅ Banner publicado correctamente.', 'success');
+        }
+
+        function deleteBannerFromAdmin(id) {
+            appData.banners = appData.banners.filter(b => b.id !== id);
+            saveAppData();
+            renderBanners();
+            renderAdminBannersList();
+            showToast('🗑️ Banner eliminado.', 'info');
+        }
+
+        function renderAdminBannersList() {
+            const box = document.getElementById('admin-banners-list');
+            box.innerHTML = appData.banners.map(b => `
+                <div class="bg-abyssCard border border-abyssBorder rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${(b.photos && b.photos[0]) || ''}" class="w-16 h-12 rounded-xl object-cover border border-abyssBorder shrink-0">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-bold text-emerald-400">${escapeHtml(b.badge)}</span>
+                            <div class="font-bold text-white text-sm truncate">${escapeHtml(b.title)}</div>
+                            <div class="text-xs text-slate-400">${(b.photos || []).length} foto(s)</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="editBannerInAdmin('${b.id}')" class="px-3 py-1.5 rounded-lg bg-abyss border border-cyan-500/40 text-cyan-300 text-xs font-bold">Editar</button>
+                        <button onclick="deleteBannerFromAdmin('${b.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Gestión Pestaña 4: WhatsApp, Vidrio y Respaldo ---
+        function saveContactSettings() {
+            appData.settings.waNumber = document.getElementById('cfg-wa-number').value.replace(/\D/g, '') || '51999999999';
+            appData.settings.waGroup = document.getElementById('cfg-wa-group').value.trim() || 'https://chat.whatsapp.com/';
+            appData.settings.glassRatePerCm2 = parseFloat(document.getElementById('cfg-glass-rate').value) || 0.014;
+            saveAppData();
+            calculateTankQuote();
+            showToast('✅ Configuración de contacto y cotizador guardada.', 'success');
+        }
+
+        function restoreFactoryDefaults() {
+            appData = JSON.parse(JSON.stringify(FACTORY_DATA));
+            saveAppData();
+            applyStoreIdentityAndLocation();
+            renderBanners();
+            renderCatalog();
+            calculateTankQuote();
+            openAdminPanel();
+            showToast('🔄 Datos iniciales restaurados.', 'info');
+        }
+
+        // =====================================================================
+        // UTILIDADES DE IMAGEN (COMPRESIÓN CANVAS), WHATSAPP Y TOASTS
+        // =====================================================================
+        function compressImageFile(file, maxW, maxH, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxW || h > maxH) {
+                        const ratio = Math.min(maxW / w, maxH / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.82));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageUpload(event, inputId, previewId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 800, 500, (dataUrl) => {
+                document.getElementById(inputId).value = dataUrl;
+                const prev = document.getElementById(previewId);
+                if (prev) {
+                    prev.src = dataUrl;
+                    prev.classList.remove('hidden');
+                }
+            });
+        }
+
+        function handleImagePaste(event, inputId, previewId) {
+            const items = (event.clipboardData || event.originalEvent.clipboardData).items;
+            for (const item of items) {
+                if (item.type.indexOf('image') !== -1) {
+                    event.preventDefault();
+                    const blob = item.getAsFile();
+                    compressImageFile(blob, 800, 500, (dataUrl) => {
+                        document.getElementById(inputId).value = dataUrl;
+                        const prev = document.getElementById(previewId);
+                        if (prev) {
+                            prev.src = dataUrl;
+                            prev.classList.remove('hidden');
+                        }
+                        showToast('📋 Imagen pegada y optimizada.', 'info');
+                    });
+                    return;
+                }
+            }
+        }
+
+        function openDirectWhatsApp(message) {
+            const num = (appData.settings.waNumber || '51999999999').replace(/\D/g, '');
+            const url = `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function joinWhatsAppGroup() {
+            const grp = appData.settings.waGroup || 'https://chat.whatsapp.com/';
+            window.open(grp, '_blank', 'noopener,noreferrer');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500 text-emerald-200'
+                : type === 'error'
+                ? 'bg-rose-950/95 border-rose-500 text-rose-200'
+                : 'bg-abyssCard/95 border-cyan-500 text-cyan-200';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md transition-all ${colors}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            applyStoreIdentityAndLocation();
+            renderBanners();
+            renderCatalog();
+            initBuilder();
+            calculateTankQuote();
+        });
+    </script>
+</body>
+</html>
