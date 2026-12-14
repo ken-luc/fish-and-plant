@@ -2873,7 +2873,7 @@
         };
     </script>
 <!-- =========================================================================
-     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v4 (FIX ARMA TU ACUARIO)
+     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v5 (FIX SOLICITUD A PEDIDO)
 ========================================================================== -->
 <style>
     #toast-container {
@@ -2932,7 +2932,7 @@
                 <div>
                     <div class="text-xs text-slate-400">Total Estimado</div>
                     <div id="fp-cart-modal-total" class="text-2xl font-extrabold text-emerald-400">S/ 0.00</div>
-                    <div id="fp-cart-quote-note" class="hidden text-[10px] text-amber-300 font-semibold">+ incluye oferta(s) por confirmar precio</div>
+                    <div id="fp-cart-quote-note" class="hidden text-[10px] text-amber-300 font-semibold">+ incluye ítems / ofertas por cotizar</div>
                 </div>
                 <button onclick="fpCartSendWhatsApp()"
                     class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-abyss font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all">
@@ -2945,8 +2945,8 @@
 
 <script>
 (function() {
-    if (window.__fpCartModuleV4) return;
-    window.__fpCartModuleV4 = true;
+    if (window.__fpCartModuleV5) return;
+    window.__fpCartModuleV5 = true;
 
     const CART_STORAGE_KEY = 'fish_and_plant_cart_v1';
     const esc = (s) => String(s ?? '')
@@ -3082,8 +3082,9 @@
 
         listEl.innerHTML = fpCart.map((it, idx) => {
             const sub = it.price * it.qty;
+            const quoteText = /a pedido/i.test(it.category) ? 'Cotización a pedido' : 'Oferta / Consultar precio';
             const priceLabel = (it.isQuote || it.price <= 0)
-                ? '<span class="text-amber-300 font-bold text-xs">Oferta / Consultar precio</span>'
+                ? `<span class="text-amber-300 font-bold text-xs">${quoteText}</span>`
                 : `<span class="text-emerald-400 font-extrabold text-sm">S/ ${sub.toFixed(2)}</span> <span class="text-[10px] text-slate-400">(S/ ${it.price.toFixed(2)} c/u)</span>`;
 
             return `
@@ -3118,8 +3119,9 @@
 
         const linesText = fpCart.map((it, i) => {
             const det = it.detail ? ` (${it.detail})` : '';
+            const waQuoteLabel = /a pedido/i.test(it.category) ? '_Cotizar a pedido_' : '_Consultar precio oferta_';
             const costStr = (it.isQuote || it.price <= 0)
-                ? `Cant: ${it.qty} — _Consultar precio oferta_`
+                ? `Cant: ${it.qty} — ${waQuoteLabel}`
                 : `Cant: ${it.qty} × S/ ${it.price.toFixed(2)} = *S/ ${(it.price * it.qty).toFixed(2)}*`;
             return `${i + 1}. *${it.name}*${det}\n   ${costStr}`;
         }).join('\n');
@@ -3127,7 +3129,7 @@
         let msg = `Hola ${brand} 🛒 Quisiera realizar el siguiente pedido desde su web:\n\n${linesText}\n\n`;
         msg += `📦 *Modalidad:* ${delivery}\n`;
         if (customer) msg += `👤 *Cliente / Nota:* ${customer}\n`;
-        msg += `💰 *Total estimado:* *S/ ${totalAmount.toFixed(2)}*${hasQuoteItems ? ' (+ ofertas por confirmar)' : ''}\n\n`;
+        msg += `💰 *Total estimado:* *S/ ${totalAmount.toFixed(2)}*${hasQuoteItems ? ' (+ ítems por cotizar)' : ''}\n\n`;
         msg += `¿Me confirman disponibilidad para coordinar?`;
 
         if (typeof openDirectWhatsApp === 'function') {
@@ -3185,6 +3187,56 @@
         return { prodTitle, catText };
     }
 
+    function findActionCard(waBtn) {
+        let card = waBtn.closest('article, form');
+        if (!card) {
+            let el = waBtn.parentElement;
+            while (el && el !== document.body && el.tagName !== 'SECTION') {
+                if (el.querySelector('input, textarea, select') || /bg-abyssCard|rounded-3xl|rounded-2xl/.test(el.className || '')) {
+                    if (el.parentElement && /bg-abyssCard/.test(el.parentElement.className || '')) {
+                        card = el.parentElement;
+                    } else {
+                        card = el;
+                    }
+                    break;
+                }
+                el = el.parentElement;
+            }
+        }
+        return card || waBtn.parentElement?.parentElement;
+    }
+
+    function extractCustomRequestFromCard(card) {
+        const fields = Array.from(card.querySelectorAll('input, textarea, select')).filter(
+            f => f.type !== 'hidden' && f.type !== 'submit' && f.type !== 'button'
+        );
+
+        const filled = [];
+        fields.forEach(f => {
+            const val = f.tagName === 'SELECT'
+                ? (f.options[f.selectedIndex]?.text?.trim() || f.value.trim())
+                : f.value.trim();
+            if (!val) return;
+
+            let label = '';
+            if (f.id) {
+                const lbl = card.querySelector(`label[for="${CSS.escape(f.id)}"]`);
+                if (lbl) label = lbl.textContent.trim();
+            }
+            if (!label) {
+                const parentLbl = f.closest('label') || f.parentElement?.querySelector('label');
+                if (parentLbl) label = parentLbl.textContent.trim();
+            }
+            if (!label && f.placeholder) {
+                label = f.placeholder.replace(/^ej[:.]?\s*/i, '').trim();
+            }
+            label = label.replace(/[:*]+$/, '').trim();
+            filled.push({ label, val });
+        });
+
+        return filled;
+    }
+
     function injectAllButtons() {
         // 1. Filas dentro de cada tarjeta del Catálogo
         document.querySelectorAll('[id^="acc-body-"] > div').forEach(row => {
@@ -3223,32 +3275,61 @@
             waBtn.parentElement.appendChild(btn);
         });
 
-        // 2. Tarjetas de Novedades y Ofertas
+        // 2. Tarjetas de Novedades/Ofertas Y Formulario "A Pedido"
         document.querySelectorAll('button').forEach(waBtn => {
             if (!waBtn.textContent.includes('Consultar Disponibilidad')) return;
-            const card = waBtn.closest('article') || waBtn.parentElement?.parentElement;
+            const card = findActionCard(waBtn);
             if (!card || card.querySelector('.fp-add-banner-btn')) return;
 
-            const title = card.querySelector('h3, h4, .font-extrabold.text-white, .font-bold.text-white')?.textContent?.trim() || 'Oferta';
-            const desc = card.querySelector('p')?.textContent?.trim() || '';
-            const badgeText = card.querySelector('span')?.textContent?.trim() || 'Oferta';
-            const detectedPrice = extractPriceFromText(`${title} ${desc}`);
-
+            const hasFormInputs = card.querySelectorAll('input, textarea, select').length > 0;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'fp-add-banner-btn mt-2 w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 font-extrabold text-xs transition-all';
-            btn.textContent = detectedPrice > 0
-                ? `🛒 Agregar Oferta al Pedido (S/ ${detectedPrice.toFixed(2)})`
-                : '🛒 Agregar Oferta al Pedido';
-            btn.onclick = () => {
-                fpCartAdd({
-                    name: title,
-                    detail: badgeText,
-                    category: 'Ofertas y Novedades',
-                    price: detectedPrice,
-                    isQuote: detectedPrice <= 0
-                });
-            };
+
+            if (hasFormInputs) {
+                btn.textContent = '🛒 Agregar Solicitud a Pedido al Carrito';
+                btn.onclick = () => {
+                    const filled = extractCustomRequestFromCard(card);
+                    if (!filled.length) {
+                        if (typeof showToast === 'function') {
+                            showToast('⚠️ Escribe qué especie, planta o equipo buscas antes de agregarlo.', 'error');
+                        }
+                        return;
+                    }
+                    const mainRequest = filled[0].val;
+                    const extraDetail = filled.slice(1)
+                        .map(x => x.label ? `${x.label}: ${x.val}` : x.val)
+                        .join(' • ');
+
+                    fpCartAdd({
+                        name: mainRequest,
+                        detail: extraDetail || 'Solicitud personalizada',
+                        category: 'A Pedido',
+                        price: 0,
+                        isQuote: true
+                    });
+                };
+            } else {
+                const title = card.querySelector('h3, h4, .font-extrabold.text-white, .font-bold.text-white')?.textContent?.trim() || 'Oferta';
+                const desc = card.querySelector('p')?.textContent?.trim() || '';
+                const rawBadge = card.querySelector('span')?.textContent?.trim() || '';
+                const badgeText = /[a-zA-Z0-9ÁÉÍÓÚÑáéíóúñ]/.test(rawBadge) ? rawBadge : 'Novedad / Oferta';
+                const detectedPrice = extractPriceFromText(`${title} ${desc}`);
+
+                btn.textContent = detectedPrice > 0
+                    ? `🛒 Agregar Oferta al Pedido (S/ ${detectedPrice.toFixed(2)})`
+                    : '🛒 Agregar Oferta al Pedido';
+                btn.onclick = () => {
+                    fpCartAdd({
+                        name: title,
+                        detail: badgeText,
+                        category: 'Ofertas y Novedades',
+                        price: detectedPrice,
+                        isQuote: detectedPrice <= 0
+                    });
+                };
+            }
+
             waBtn.parentElement.appendChild(btn);
         });
 
@@ -3333,7 +3414,7 @@
             box.appendChild(addBtn);
         });
 
-        // 6. Configurador "Arma tu Acuario" (lee directo de DETALLE SELECCIONADO)
+        // 6. Configurador "Arma tu Acuario"
         const builderWaBtn = document.querySelector('button[onclick="sendBuilderToWhatsApp()"]');
         if (builderWaBtn && !document.getElementById('fp-add-builder-kit-btn')) {
             const bottomRow = builderWaBtn.parentElement;
@@ -3347,7 +3428,6 @@
             btn.onclick = () => {
                 let addedCount = 0;
 
-                // Detectar litraje sugerido del panel
                 let litersDetail = 'Kit Arma tu Acuario';
                 const urnaLabel = Array.from(summaryPanel.querySelectorAll('*')).find(
                     el => el.children.length === 0 && /urna mínima sugerida/i.test(el.textContent)
@@ -3357,7 +3437,6 @@
                     if (lText) litersDetail = `Proyecto ${lText}`;
                 }
 
-                // Ubicar el listado justo debajo de "DETALLE SELECCIONADO:"
                 const detailHeader = Array.from(summaryPanel.querySelectorAll('*')).find(
                     el => el.children.length === 0 && /detalle seleccionado/i.test(el.textContent)
                 );
@@ -3425,7 +3504,7 @@
 })();
 </script>
 <!-- =========================================================================
-     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v4
+     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v5
 ========================================================================== -->
 </body>
 </html>
