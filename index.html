@@ -2873,7 +2873,7 @@
         };
     </script>
 <!-- =========================================================================
-     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v2 (AUTO-DETECCIÓN FIREBASE)
+     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v3 (NOMBRES EXACTOS + TAMAÑO)
 ========================================================================== -->
 <style>
     #toast-container {
@@ -2945,8 +2945,8 @@
 
 <script>
 (function() {
-    if (window.__fpCartModuleV2) return;
-    window.__fpCartModuleV2 = true;
+    if (window.__fpCartModuleV3) return;
+    window.__fpCartModuleV3 = true;
 
     const CART_STORAGE_KEY = 'fish_and_plant_cart_v1';
     const esc = (s) => String(s ?? '')
@@ -2973,7 +2973,6 @@
         updateCartUI();
     }
 
-    // Soporta "S/ 20", "S/20.00", "20/S" y "20 soles"
     function extractPriceFromText(text) {
         const str = String(text || '');
         const m1 = str.match(/s\/\s*(\d+(?:[.,]\d{1,2})?)/i);
@@ -2983,6 +2982,14 @@
         if (m2) return parseFloat(m2[1].replace(',', '.')) || 0;
 
         return 0;
+    }
+
+    function formatItemTitle(prodTitle, lineName, category) {
+        if (!lineName) return prodTitle;
+        if (/planta/i.test(category)) {
+            return `${prodTitle} — Tamaño: ${lineName}`;
+        }
+        return `${prodTitle} — ${lineName}`;
     }
 
     window.fpCartAdd = function(item) {
@@ -3131,27 +3138,79 @@
     };
 
     // =========================================================================
-    // INYECCIÓN AUTOMÁTICA SOBRE EL DOM (FUNCIONA CON FIREBASE ASÍNCRONO)
+    // DETECTOR DE TARJETA COMPLETA DEL CATÁLOGO
+    // =========================================================================
+    function findCatalogCard(accBody) {
+        let el = accBody.parentElement;
+        while (el && el !== document.body) {
+            const fichaBtns = Array.from(el.querySelectorAll('button')).filter(b => /ficha/i.test(b.textContent));
+            if (fichaBtns.length === 1) {
+                // Subir un nivel más si la imagen y la etiqueta de categoría están en el contenedor hermano superior
+                if (el.querySelectorAll('img').length === 0 && el.parentElement && el.parentElement.querySelectorAll('img').length === 1) {
+                    return el.parentElement;
+                }
+                return el;
+            }
+            el = el.parentElement;
+        }
+        return accBody.parentElement;
+    }
+
+    function extractCardMeta(card, accBody) {
+        let prodTitle = '';
+        const fichaBtn = Array.from(card.querySelectorAll('button')).find(b => /ficha/i.test(b.textContent));
+
+        if (fichaBtn && fichaBtn.parentElement) {
+            const sibling = Array.from(fichaBtn.parentElement.children).find(ch => ch !== fichaBtn && !/ficha/i.test(ch.textContent));
+            if (sibling) {
+                const heading = sibling.querySelector('h1, h2, h3, h4, strong, .font-bold, .font-extrabold');
+                prodTitle = (heading ? heading.textContent : sibling.textContent).trim();
+            }
+        }
+        if (!prodTitle) {
+            const h = card.querySelector('h1, h2, h3, h4');
+            if (h) prodTitle = h.textContent.trim();
+        }
+        if (!prodTitle) prodTitle = 'Producto';
+
+        let catText = 'Catálogo';
+        const topLabels = Array.from(card.querySelectorAll('span, div')).filter(el => {
+            if (accBody.contains(el)) return false;
+            if (el.children.length > 0) return false;
+            const t = el.textContent.trim();
+            if (!t || t.length > 26) return false;
+            if (/desde\s*s\/|ficha|ver\s+\d+\s+variedad/i.test(t)) return false;
+            return true;
+        });
+        if (topLabels.length > 0) {
+            catText = topLabels[0].textContent.trim();
+        }
+
+        return { prodTitle, catText };
+    }
+
+    // =========================================================================
+    // INYECCIÓN AUTOMÁTICA SOBRE EL DOM
     // =========================================================================
     function injectAllButtons() {
-        // 1. Filas de variedades dentro de las tarjetas del Catálogo
+        // 1. Filas dentro de cada tarjeta del Catálogo
         document.querySelectorAll('[id^="acc-body-"] > div').forEach(row => {
             if (row.querySelector('.fp-add-line-btn')) return;
             if (/agotado/i.test(row.textContent)) return;
+
+            const accBody = row.parentElement;
+            const card = findCatalogCard(accBody);
+            const { prodTitle, catText } = extractCardMeta(card, accBody);
 
             const price = extractPriceFromText(row.textContent);
             const waBtn = row.querySelector('button');
             if (!waBtn || !waBtn.parentElement) return;
 
-            const card = row.closest('article') || row.parentElement?.parentElement;
-            const prodTitle = card?.querySelector('h3, h4, .text-lg.font-bold, .text-xl.font-bold')?.textContent?.trim() || 'Producto';
-            const catText = card?.querySelector('span')?.textContent?.trim() || 'Catálogo';
-
             const leftDiv = row.firstElementChild;
             const lineName = leftDiv?.firstElementChild?.textContent?.trim() || 'Variedad';
             const detailText = Array.from(leftDiv?.querySelectorAll('span') || [])
                 .map(s => s.textContent.trim())
-                .filter(t => t && !/disponible/i.test(t))
+                .filter(t => t && t !== lineName && !/disponible/i.test(t))
                 .join(' • ');
 
             const btn = document.createElement('button');
@@ -3162,7 +3221,7 @@
             btn.onclick = (e) => {
                 e.stopPropagation();
                 fpCartAdd({
-                    name: `${prodTitle} — ${lineName}`,
+                    name: formatItemTitle(prodTitle, lineName, catText),
                     detail: detailText,
                     category: catText,
                     price
@@ -3171,7 +3230,7 @@
             waBtn.parentElement.appendChild(btn);
         });
 
-        // 2. Tarjetas de Novedades y Ofertas ("Consultar Disponibilidad")
+        // 2. Tarjetas de Novedades y Ofertas
         document.querySelectorAll('button').forEach(waBtn => {
             if (!waBtn.textContent.includes('Consultar Disponibilidad')) return;
             const card = waBtn.closest('article') || waBtn.parentElement?.parentElement;
@@ -3219,8 +3278,8 @@
                 btn.textContent = '+ 🛒 Añadir';
                 btn.onclick = () => {
                     fpCartAdd({
-                        name: `${prodTitle} — ${lineName}`,
-                        detail: 'Desde Ficha Técnica',
+                        name: formatItemTitle(prodTitle, lineName, prodCat),
+                        detail: 'En Tienda',
                         category: prodCat,
                         price
                     });
@@ -3321,7 +3380,6 @@
         }
     }
 
-    // Ejecutar al iniciar y observar cualquier cambio en el DOM (Firebase, filtros, modales)
     let injectTimer = null;
     const observer = new MutationObserver(() => {
         clearTimeout(injectTimer);
@@ -3342,7 +3400,7 @@
 })();
 </script>
 <!-- =========================================================================
-     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v2
+     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v3
 ========================================================================== -->
 </body>
 </html>
