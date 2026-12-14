@@ -2872,5 +2872,514 @@
             syncAllToCloud
         };
     </script>
+    <!-- =========================================================================
+     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO (BORRAR ESTE BLOQUE PARA QUITAR)
+========================================================================== -->
+<style>
+    /* Desplaza ligeramente las notificaciones para no tapar el botón flotante del carrito */
+    #toast-container {
+        bottom: 5.25rem !important;
+    }
+</style>
+
+<!-- Botón Flotante del Carrito -->
+<button id="fp-cart-fab" onclick="fpCartOpen()"
+    class="fixed bottom-4 right-4 z-[65] inline-flex items-center gap-3 px-4 sm:px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-abyss font-extrabold text-xs sm:text-sm shadow-2xl shadow-emerald-500/30 border border-white/20 transition-all hover:scale-105">
+    <span class="relative text-lg leading-none">
+        🛒
+        <span id="fp-cart-badge" class="hidden -top-2 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-abyss text-emerald-300 text-[10px] font-extrabold flex items-center justify-center border border-emerald-400">0</span>
+    </span>
+    <span id="fp-cart-fab-label">Mi Pedido</span>
+    <span id="fp-cart-fab-total" class="px-2 py-0.5 rounded-lg bg-abyss/20 text-abyss font-extrabold">S/ 0.00</span>
+</button>
+
+<!-- Modal / Drawer del Carrito -->
+<div id="fp-cart-modal" onclick="fpCartClose()" class="fixed inset-0 z-[88] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-abyssCard border border-abyssBorder rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        
+        <!-- Cabecera -->
+        <div class="p-5 border-b border-abyssBorder flex items-center justify-between bg-[#09171d]">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">🛒</span>
+                <div>
+                    <h3 class="text-lg font-extrabold text-white leading-tight">Tu Lista de Pedido</h3>
+                    <p class="text-[11px] text-slate-400">Arma todo en un solo mensaje directo a WhatsApp</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="fpCartClear()" class="text-xs text-rose-300 hover:text-rose-200 underline px-2 py-1">Vaciar</button>
+                <button onclick="fpCartClose()" class="w-9 h-9 rounded-full bg-abyss hover:bg-abyssHover border border-abyssBorder text-slate-200 font-bold">✕</button>
+            </div>
+        </div>
+
+        <!-- Lista de Ítems -->
+        <div id="fp-cart-items-list" class="p-5 overflow-y-auto flex-1 space-y-3">
+            <!-- Renderizado dinámico -->
+        </div>
+
+        <!-- Opciones de Entrega y Total -->
+        <div class="p-5 border-t border-abyssBorder bg-[#09171d] space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Modalidad de entrega</label>
+                    <select id="fp-cart-delivery" class="w-full px-3 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white font-semibold focus:outline-none focus:border-emerald-500">
+                        <option value="Recojo en tienda">🏪 Recojo en tienda</option>
+                        <option value="Delivery (coordinar envío)">🛵 Delivery (coordinar costo)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Tu nombre (opcional)</label>
+                    <input type="text" id="fp-cart-customer" placeholder="Ej: Carlos / Para hoy"
+                        class="w-full px-3 py-2 rounded-xl bg-abyss border border-abyssBorder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <div>
+                    <div class="text-xs text-slate-400">Total Estimado</div>
+                    <div id="fp-cart-modal-total" class="text-2xl font-extrabold text-emerald-400">S/ 0.00</div>
+                    <div id="fp-cart-quote-note" class="hidden text-[10px] text-amber-300 font-semibold">+ incluye oferta(s) por confirmar precio</div>
+                </div>
+                <button onclick="fpCartSendWhatsApp()"
+                    class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-abyss font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all">
+                    📲 Enviar Pedido por WA
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    if (window.__fpCartModuleLoaded) return;
+    window.__fpCartModuleLoaded = true;
+
+    const CART_STORAGE_KEY = 'fish_and_plant_cart_v1';
+    const esc = typeof escapeHtml === 'function'
+        ? escapeHtml
+        : (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+    let fpCart = loadCart();
+
+    function loadCart() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+            return Array.isArray(saved) ? saved : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveCart() {
+        try {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(fpCart));
+        } catch (e) {}
+        updateCartUI();
+    }
+
+    function extractPriceFromText(text) {
+        const match = String(text || '').match(/s\/\s*(\d+(?:[.,]\d{1,2})?)/i);
+        if (!match) return 0;
+        return parseFloat(match[1].replace(',', '.')) || 0;
+    }
+
+    // Agregar ítem al carrito
+    window.fpCartAdd = function(item) {
+        const key = `${item.category}::${item.name}::${item.detail || ''}`;
+        const existing = fpCart.find(x => x.key === key);
+        const qtyToAdd = Math.max(1, parseInt(item.qty || 1, 10));
+
+        if (existing) {
+            existing.qty += qtyToAdd;
+        } else {
+            fpCart.push({
+                key,
+                name: item.name,
+                detail: item.detail || '',
+                category: item.category || 'Catálogo',
+                price: Number(item.price) || 0,
+                isQuote: !!item.isQuote,
+                qty: qtyToAdd
+            });
+        }
+        saveCart();
+        if (typeof showToast === 'function') {
+            showToast(`🛒 Agregado: ${item.name}`, 'success');
+        }
+    };
+
+    window.fpCartChangeQty = function(index, delta) {
+        if (!fpCart[index]) return;
+        fpCart[index].qty += delta;
+        if (fpCart[index].qty <= 0) {
+            fpCart.splice(index, 1);
+        }
+        saveCart();
+    };
+
+    window.fpCartRemove = function(index) {
+        fpCart.splice(index, 1);
+        saveCart();
+    };
+
+    window.fpCartClear = function() {
+        fpCart = [];
+        saveCart();
+        if (typeof showToast === 'function') {
+            showToast('🗑️ Lista de pedido vaciada.', 'info');
+        }
+    };
+
+    window.fpCartOpen = function() {
+        updateCartUI();
+        const modal = document.getElementById('fp-cart-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    };
+
+    window.fpCartClose = function() {
+        const modal = document.getElementById('fp-cart-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    };
+
+    function updateCartUI() {
+        const totalQty = fpCart.reduce((acc, it) => acc + it.qty, 0);
+        const totalAmount = fpCart.reduce((acc, it) => acc + (it.price * it.qty), 0);
+        const hasQuoteItems = fpCart.some(it => it.isQuote || it.price <= 0);
+
+        const badge = document.getElementById('fp-cart-badge');
+        const fabTotal = document.getElementById('fp-cart-fab-total');
+        const modalTotal = document.getElementById('fp-cart-modal-total');
+        const quoteNote = document.getElementById('fp-cart-quote-note');
+        const listEl = document.getElementById('fp-cart-items-list');
+
+        if (badge) {
+            badge.textContent = totalQty;
+            badge.classList.toggle('hidden', totalQty === 0);
+        }
+        if (fabTotal) fabTotal.textContent = `S/ ${totalAmount.toFixed(2)}`;
+        if (modalTotal) modalTotal.textContent = `S/ ${totalAmount.toFixed(2)}`;
+        if (quoteNote) quoteNote.classList.toggle('hidden', !hasQuoteItems || fpCart.length === 0);
+
+        if (!listEl) return;
+
+        if (!fpCart.length) {
+            listEl.innerHTML = `
+                <div class="text-center py-10 space-y-2">
+                    <div class="text-4xl">🐠</div>
+                    <div class="text-sm font-bold text-slate-200">Tu carrito está vacío</div>
+                    <p class="text-xs text-slate-400 max-w-xs mx-auto">
+                        Pulsa <strong>+ 🛒</strong> en cualquier especie del catálogo, oferta, pecera a medida o en "Arma tu Acuario" para juntar todo aquí.
+                    </p>
+                </div>`;
+            return;
+        }
+
+        listEl.innerHTML = fpCart.map((it, idx) => {
+            const sub = it.price * it.qty;
+            const priceLabel = (it.isQuote || it.price <= 0)
+                ? '<span class="text-amber-300 font-bold text-xs">Oferta / Consultar precio</span>'
+                : `<span class="text-emerald-400 font-extrabold text-sm">S/ ${sub.toFixed(2)}</span> <span class="text-[10px] text-slate-400">(S/ ${it.price.toFixed(2)} c/u)</span>`;
+
+            return `
+            <div class="p-3.5 rounded-2xl bg-abyss border border-abyssBorder flex items-center justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-cyan-300">${esc(it.category)}</span>
+                    <div class="font-bold text-white text-xs sm:text-sm leading-snug">${esc(it.name)}</div>
+                    ${it.detail ? `<div class="text-[11px] text-slate-400 mt-0.5">${esc(it.detail)}</div>` : ''}
+                    <div class="mt-1">${priceLabel}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="fpCartChangeQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-white font-bold text-xs">-</button>
+                    <span class="w-6 text-center text-xs font-extrabold text-white">${it.qty}</span>
+                    <button onclick="fpCartChangeQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-abyssCard hover:bg-abyssHover border border-abyssBorder text-emerald-400 font-bold text-xs">+</button>
+                    <button onclick="fpCartRemove(${idx})" title="Quitar" class="ml-1 w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">✕</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    window.fpCartSendWhatsApp = function() {
+        if (!fpCart.length) {
+            if (typeof showToast === 'function') showToast('⚠️ Agrega al menos un producto antes de enviar.', 'error');
+            return;
+        }
+
+        const brand = (window.appData && appData.settings && appData.settings.brandName) || 'FISH & PLANT';
+        const delivery = document.getElementById('fp-cart-delivery').value;
+        const customer = document.getElementById('fp-cart-customer').value.trim();
+        const totalAmount = fpCart.reduce((acc, it) => acc + (it.price * it.qty), 0);
+        const hasQuoteItems = fpCart.some(it => it.isQuote || it.price <= 0);
+
+        const linesText = fpCart.map((it, i) => {
+            const det = it.detail ? ` (${it.detail})` : '';
+            const costStr = (it.isQuote || it.price <= 0)
+                ? `Cant: ${it.qty} — _Consultar precio oferta_`
+                : `Cant: ${it.qty} × S/ ${it.price.toFixed(2)} = *S/ ${(it.price * it.qty).toFixed(2)}*`;
+            return `${i + 1}. *${it.name}*${det}\n   ${costStr}`;
+        }).join('\n');
+
+        let msg = `Hola ${brand} 🛒 Quisiera realizar el siguiente pedido desde su web:\n\n${linesText}\n\n`;
+        msg += `📦 *Modalidad:* ${delivery}\n`;
+        if (customer) msg += `👤 *Cliente / Nota:* ${customer}\n`;
+        msg += `💰 *Total estimado:* *S/ ${totalAmount.toFixed(2)}*${hasQuoteItems ? ' (+ ofertas por confirmar)' : ''}\n\n`;
+        msg += `¿Me confirman disponibilidad para coordinar?`;
+
+        if (typeof openDirectWhatsApp === 'function') {
+            openDirectWhatsApp(msg);
+        }
+    };
+
+    // =========================================================================
+    // GANCHOS NO DESTRUCTIVOS SOBRE LAS SECCIONES EXISTENTES
+    // =========================================================================
+    function injectCatalogCartButtons() {
+        if (!window.appData || !Array.isArray(appData.products)) return;
+        appData.products.forEach(prod => {
+            const accBody = document.getElementById(`acc-body-${prod.id}`);
+            if (!accBody) return;
+            const rows = Array.from(accBody.children);
+            (prod.lines || []).forEach((line, idx) => {
+                const row = rows[idx];
+                if (!row || row.querySelector('.fp-add-line-btn')) return;
+                const actionBox = row.querySelector('.flex.items-center.gap-2.shrink-0');
+                if (!actionBox) return;
+
+                if (line.status === 'Agotado') return;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'fp-add-line-btn px-2 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss font-extrabold text-[11px] transition-colors';
+                btn.title = 'Agregar al carrito';
+                btn.textContent = '+ 🛒';
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    fpCartAdd({
+                        name: `${prod.name} — ${line.name}`,
+                        detail: line.location,
+                        category: prod.category,
+                        price: Number(line.price) || 0
+                    });
+                };
+                actionBox.insertBefore(btn, actionBox.firstElementChild.nextSibling);
+            });
+        });
+    }
+
+    function injectBannerCartButtons() {
+        if (!window.appData || !Array.isArray(appData.banners)) return;
+        const cards = document.querySelectorAll('#banners-grid > article');
+        cards.forEach((card, idx) => {
+            const banner = appData.banners[idx];
+            if (!banner || card.querySelector('.fp-add-banner-btn')) return;
+            const waBtn = card.querySelector('button[onclick*="openDirectWhatsApp"]');
+            if (!waBtn || !waBtn.parentElement) return;
+
+            const detectedPrice = extractPriceFromText(`${banner.title} ${banner.desc}`);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fp-add-banner-btn mt-2 w-full py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-abyss border border-cyan-500/35 font-bold text-xs transition-all';
+            btn.textContent = detectedPrice > 0
+                ? `🛒 Agregar Oferta al Pedido (S/ ${detectedPrice.toFixed(2)})`
+                : '🛒 Agregar Oferta al Pedido';
+            btn.onclick = () => {
+                fpCartAdd({
+                    name: banner.title,
+                    detail: banner.badge || 'Novedad / Oferta',
+                    category: 'Ofertas y Novedades',
+                    price: detectedPrice,
+                    isQuote: detectedPrice <= 0
+                });
+            };
+            waBtn.parentElement.appendChild(btn);
+        });
+    }
+
+    function injectStaticSectionButtons() {
+        // 1. Botón en Cotizador de Peceras a Medida
+        const tankWaBtn = document.querySelector('button[onclick="sendTankQuoteWA()"]');
+        if (tankWaBtn && !document.getElementById('fp-add-custom-tank-btn')) {
+            const btn = document.createElement('button');
+            btn.id = 'fp-add-custom-tank-btn';
+            btn.type = 'button';
+            btn.className = 'w-full py-3 rounded-2xl bg-abyss hover:bg-abyssHover text-cyan-300 border border-cyan-500/45 font-extrabold text-xs sm:text-sm transition-all';
+            btn.textContent = '🛒 Agregar esta Pecera a Medida al Pedido';
+            btn.onclick = () => {
+                const L = document.getElementById('tank-length')?.value || 60;
+                const W = document.getElementById('tank-width')?.value || 35;
+                const H = document.getElementById('tank-height')?.value || 40;
+                const glass = document.getElementById('tank-glass-readonly')?.value || '';
+                const sil = document.getElementById('tank-silicone')?.value || 'transparente';
+                const liters = document.getElementById('quote-liters')?.textContent || '';
+                const rawPrice = document.getElementById('quote-price')?.textContent || '0';
+                const price = parseFloat(rawPrice.replace(/[^\d.]/g, '')) || 0;
+
+                fpCartAdd({
+                    name: `Pecera a Medida ${L}×${W}×${H} cm (${liters})`,
+                    detail: `Vidrio ${glass} • Silicona ${sil}`,
+                    category: 'Pecera a Medida',
+                    price
+                });
+            };
+            tankWaBtn.parentElement.insertBefore(btn, tankWaBtn.nextSibling);
+        }
+
+        // 2. Botones en Urnas Listas en Stock
+        const stockButtons = document.querySelectorAll('#peceras button[onclick*="openDirectWhatsApp"]');
+        stockButtons.forEach(waBtn => {
+            const box = waBtn.parentElement;
+            if (!box || box.querySelector('.fp-add-stock-tank-btn')) return;
+            const card = box.parentElement;
+            const title = card?.querySelector('.font-bold.text-white')?.textContent?.trim() || 'Urna en Stock';
+            const sub = card?.querySelector('.text-xs.text-slate-400')?.textContent?.trim() || '';
+            const priceText = box.querySelector('.font-extrabold.text-emerald-400')?.textContent || '0';
+            const price = parseFloat(priceText.replace(/[^\d.]/g, '')) || 0;
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'fp-add-stock-tank-btn ml-2 px-2 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss text-[11px] font-extrabold transition-colors';
+            addBtn.textContent = '+ 🛒';
+            addBtn.title = 'Agregar urna al pedido';
+            addBtn.onclick = () => {
+                fpCartAdd({
+                    name: title,
+                    detail: sub,
+                    category: 'Urna en Stock',
+                    price
+                });
+            };
+            box.appendChild(addBtn);
+        });
+
+        // 3. Botón en Configurador "Arma tu Acuario"
+        const builderWaBtn = document.querySelector('button[onclick="sendBuilderToWhatsApp()"]');
+        if (builderWaBtn && !document.getElementById('fp-add-builder-kit-btn')) {
+            const btn = document.createElement('button');
+            btn.id = 'fp-add-builder-kit-btn';
+            btn.type = 'button';
+            btn.className = 'px-4 py-3.5 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss border border-cyan-500/40 font-extrabold text-xs sm:text-sm transition-all';
+            btn.textContent = '🛒 Al Carrito';
+            btn.title = 'Agregar todo el kit seleccionado al carrito';
+            btn.onclick = () => {
+                if (typeof builderState === 'undefined') return;
+                let addedCount = 0;
+                const liters = document.getElementById('builder-liters')?.textContent || '';
+
+                if (builderState.mode === 'boss' && typeof BOSS_RULES !== 'undefined') {
+                    const rule = BOSS_RULES[builderState.bossId];
+                    const count = parseInt(document.getElementById('builder-boss-structure')?.value || '1', 10);
+                    if (rule) {
+                        fpCartAdd({
+                            name: `${rule.name} (Protagonista)`,
+                            detail: `Proyecto ${liters}`,
+                            category: 'Arma tu Acuario',
+                            price: rule.price,
+                            qty: count
+                        });
+                        addedCount++;
+                    }
+                }
+
+                if (typeof COMPANIONS_CATALOG !== 'undefined') {
+                    COMPANIONS_CATALOG.forEach(c => {
+                        const qty = builderState.companions[c.id] || 0;
+                        if (qty > 0) {
+                            fpCartAdd({
+                                name: c.name,
+                                detail: `Proyecto ${liters}`,
+                                category: 'Arma tu Acuario',
+                                price: c.price,
+                                qty
+                            });
+                            addedCount++;
+                        }
+                    });
+                }
+
+                if (typeof EXTRAS_CATALOG !== 'undefined') {
+                    EXTRAS_CATALOG.forEach(e => {
+                        if (builderState.extras[e.id]) {
+                            fpCartAdd({
+                                name: e.name,
+                                detail: `Proyecto ${liters}`,
+                                category: 'Arma tu Acuario',
+                                price: e.price,
+                                qty: 1
+                            });
+                            addedCount++;
+                        }
+                    });
+                }
+
+                if (addedCount === 0 && typeof showToast === 'function') {
+                    showToast('⚠️ Selecciona al menos un pez o planta en el configurador.', 'error');
+                }
+            };
+            builderWaBtn.parentElement.insertBefore(btn, builderWaBtn);
+        }
+    }
+
+    // Envolver funciones de renderizado de forma segura
+    if (typeof window.renderCatalog === 'function') {
+        const origRenderCatalog = window.renderCatalog;
+        window.renderCatalog = function(...args) {
+            origRenderCatalog.apply(this, args);
+            try { injectCatalogCartButtons(); } catch (e) {}
+        };
+    }
+
+    if (typeof window.renderBanners === 'function') {
+        const origRenderBanners = window.renderBanners;
+        window.renderBanners = function(...args) {
+            origRenderBanners.apply(this, args);
+            try { injectBannerCartButtons(); } catch (e) {}
+        };
+    }
+
+    if (typeof window.openProductModal === 'function') {
+        const origOpenModal = window.openProductModal;
+        window.openProductModal = function(prodId, ...args) {
+            origOpenModal.apply(this, [prodId, ...args]);
+            try {
+                const prod = (window.appData?.products || []).find(p => p.id === prodId);
+                const linesContainer = document.getElementById('modal-prod-lines');
+                if (!prod || !linesContainer) return;
+                Array.from(linesContainer.children).forEach((row, idx) => {
+                    const line = (prod.lines || [])[idx];
+                    if (!line || line.status === 'Agotado' || row.querySelector('.fp-modal-add-btn')) return;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'fp-modal-add-btn ml-2 px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss font-extrabold text-xs transition-colors';
+                    btn.textContent = '+ 🛒';
+                    btn.onclick = () => fpCartAdd({
+                        name: `${prod.name} — ${line.name}`,
+                        detail: line.location,
+                        category: prod.category,
+                        price: Number(line.price) || 0
+                    });
+                    row.appendChild(btn);
+                });
+            } catch (e) {}
+        };
+    }
+
+    function bootCartModule() {
+        updateCartUI();
+        injectStaticSectionButtons();
+        injectCatalogCartButtons();
+        injectBannerCartButtons();
+    }
+
+    if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootCartModule);
+    } else {
+        bootCartModule();
+    }
+})();
+</script>
+<!-- =========================================================================
+     FIN MÓDULO CARRITO DE PEDIDOS AISLADO
+========================================================================== -->
 </body>
 </html>
