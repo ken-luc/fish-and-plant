@@ -2872,11 +2872,10 @@
             syncAllToCloud
         };
     </script>
-    <!-- =========================================================================
-     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO (BORRAR ESTE BLOQUE PARA QUITAR)
+<!-- =========================================================================
+     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v2 (AUTO-DETECCIÓN FIREBASE)
 ========================================================================== -->
 <style>
-    /* Desplaza ligeramente las notificaciones para no tapar el botón flotante del carrito */
     #toast-container {
         bottom: 5.25rem !important;
     }
@@ -2893,11 +2892,10 @@
     <span id="fp-cart-fab-total" class="px-2 py-0.5 rounded-lg bg-abyss/20 text-abyss font-extrabold">S/ 0.00</span>
 </button>
 
-<!-- Modal / Drawer del Carrito -->
+<!-- Modal del Carrito -->
 <div id="fp-cart-modal" onclick="fpCartClose()" class="fixed inset-0 z-[88] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
     <div onclick="event.stopPropagation()" class="bg-abyssCard border border-abyssBorder rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         
-        <!-- Cabecera -->
         <div class="p-5 border-b border-abyssBorder flex items-center justify-between bg-[#09171d]">
             <div class="flex items-center gap-2.5">
                 <span class="text-2xl">🛒</span>
@@ -2912,12 +2910,8 @@
             </div>
         </div>
 
-        <!-- Lista de Ítems -->
-        <div id="fp-cart-items-list" class="p-5 overflow-y-auto flex-1 space-y-3">
-            <!-- Renderizado dinámico -->
-        </div>
+        <div id="fp-cart-items-list" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
 
-        <!-- Opciones de Entrega y Total -->
         <div class="p-5 border-t border-abyssBorder bg-[#09171d] space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
@@ -2951,13 +2945,15 @@
 
 <script>
 (function() {
-    if (window.__fpCartModuleLoaded) return;
-    window.__fpCartModuleLoaded = true;
+    if (window.__fpCartModuleV2) return;
+    window.__fpCartModuleV2 = true;
 
     const CART_STORAGE_KEY = 'fish_and_plant_cart_v1';
-    const esc = typeof escapeHtml === 'function'
-        ? escapeHtml
-        : (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const esc = (s) => String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
     let fpCart = loadCart();
 
@@ -2977,13 +2973,18 @@
         updateCartUI();
     }
 
+    // Soporta "S/ 20", "S/20.00", "20/S" y "20 soles"
     function extractPriceFromText(text) {
-        const match = String(text || '').match(/s\/\s*(\d+(?:[.,]\d{1,2})?)/i);
-        if (!match) return 0;
-        return parseFloat(match[1].replace(',', '.')) || 0;
+        const str = String(text || '');
+        const m1 = str.match(/s\/\s*(\d+(?:[.,]\d{1,2})?)/i);
+        if (m1) return parseFloat(m1[1].replace(',', '.')) || 0;
+
+        const m2 = str.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:\/\s*s\b|soles\b)/i);
+        if (m2) return parseFloat(m2[1].replace(',', '.')) || 0;
+
+        return 0;
     }
 
-    // Agregar ítem al carrito
     window.fpCartAdd = function(item) {
         const key = `${item.category}::${item.name}::${item.detail || ''}`;
         const existing = fpCart.find(x => x.key === key);
@@ -3011,9 +3012,7 @@
     window.fpCartChangeQty = function(index, delta) {
         if (!fpCart[index]) return;
         fpCart[index].qty += delta;
-        if (fpCart[index].qty <= 0) {
-            fpCart.splice(index, 1);
-        }
+        if (fpCart[index].qty <= 0) fpCart.splice(index, 1);
         saveCart();
     };
 
@@ -3025,9 +3024,7 @@
     window.fpCartClear = function() {
         fpCart = [];
         saveCart();
-        if (typeof showToast === 'function') {
-            showToast('🗑️ Lista de pedido vaciada.', 'info');
-        }
+        if (typeof showToast === 'function') showToast('🗑️ Lista de pedido vaciada.', 'info');
     };
 
     window.fpCartOpen = function() {
@@ -3106,7 +3103,7 @@
             return;
         }
 
-        const brand = (window.appData && appData.settings && appData.settings.brandName) || 'FISH & PLANT';
+        const brand = document.title.split('|')[0].trim() || 'FISH & PLANT';
         const delivery = document.getElementById('fp-cart-delivery').value;
         const customer = document.getElementById('fp-cart-customer').value.trim();
         const totalAmount = fpCart.reduce((acc, it) => acc + (it.price * it.qty), 0);
@@ -3128,65 +3125,73 @@
 
         if (typeof openDirectWhatsApp === 'function') {
             openDirectWhatsApp(msg);
+        } else {
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
     };
 
     // =========================================================================
-    // GANCHOS NO DESTRUCTIVOS SOBRE LAS SECCIONES EXISTENTES
+    // INYECCIÓN AUTOMÁTICA SOBRE EL DOM (FUNCIONA CON FIREBASE ASÍNCRONO)
     // =========================================================================
-    function injectCatalogCartButtons() {
-        if (!window.appData || !Array.isArray(appData.products)) return;
-        appData.products.forEach(prod => {
-            const accBody = document.getElementById(`acc-body-${prod.id}`);
-            if (!accBody) return;
-            const rows = Array.from(accBody.children);
-            (prod.lines || []).forEach((line, idx) => {
-                const row = rows[idx];
-                if (!row || row.querySelector('.fp-add-line-btn')) return;
-                const actionBox = row.querySelector('.flex.items-center.gap-2.shrink-0');
-                if (!actionBox) return;
+    function injectAllButtons() {
+        // 1. Filas de variedades dentro de las tarjetas del Catálogo
+        document.querySelectorAll('[id^="acc-body-"] > div').forEach(row => {
+            if (row.querySelector('.fp-add-line-btn')) return;
+            if (/agotado/i.test(row.textContent)) return;
 
-                if (line.status === 'Agotado') return;
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'fp-add-line-btn px-2 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss font-extrabold text-[11px] transition-colors';
-                btn.title = 'Agregar al carrito';
-                btn.textContent = '+ 🛒';
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    fpCartAdd({
-                        name: `${prod.name} — ${line.name}`,
-                        detail: line.location,
-                        category: prod.category,
-                        price: Number(line.price) || 0
-                    });
-                };
-                actionBox.insertBefore(btn, actionBox.firstElementChild.nextSibling);
-            });
-        });
-    }
-
-    function injectBannerCartButtons() {
-        if (!window.appData || !Array.isArray(appData.banners)) return;
-        const cards = document.querySelectorAll('#banners-grid > article');
-        cards.forEach((card, idx) => {
-            const banner = appData.banners[idx];
-            if (!banner || card.querySelector('.fp-add-banner-btn')) return;
-            const waBtn = card.querySelector('button[onclick*="openDirectWhatsApp"]');
+            const price = extractPriceFromText(row.textContent);
+            const waBtn = row.querySelector('button');
             if (!waBtn || !waBtn.parentElement) return;
 
-            const detectedPrice = extractPriceFromText(`${banner.title} ${banner.desc}`);
+            const card = row.closest('article') || row.parentElement?.parentElement;
+            const prodTitle = card?.querySelector('h3, h4, .text-lg.font-bold, .text-xl.font-bold')?.textContent?.trim() || 'Producto';
+            const catText = card?.querySelector('span')?.textContent?.trim() || 'Catálogo';
+
+            const leftDiv = row.firstElementChild;
+            const lineName = leftDiv?.firstElementChild?.textContent?.trim() || 'Variedad';
+            const detailText = Array.from(leftDiv?.querySelectorAll('span') || [])
+                .map(s => s.textContent.trim())
+                .filter(t => t && !/disponible/i.test(t))
+                .join(' • ');
+
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'fp-add-banner-btn mt-2 w-full py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-abyss border border-cyan-500/35 font-bold text-xs transition-all';
+            btn.className = 'fp-add-line-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 font-extrabold text-xs transition-colors shadow-sm';
+            btn.title = 'Agregar al pedido';
+            btn.textContent = '+ 🛒';
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                fpCartAdd({
+                    name: `${prodTitle} — ${lineName}`,
+                    detail: detailText,
+                    category: catText,
+                    price
+                });
+            };
+            waBtn.parentElement.appendChild(btn);
+        });
+
+        // 2. Tarjetas de Novedades y Ofertas ("Consultar Disponibilidad")
+        document.querySelectorAll('button').forEach(waBtn => {
+            if (!waBtn.textContent.includes('Consultar Disponibilidad')) return;
+            const card = waBtn.closest('article') || waBtn.parentElement?.parentElement;
+            if (!card || card.querySelector('.fp-add-banner-btn')) return;
+
+            const title = card.querySelector('h3, h4, .font-extrabold.text-white, .font-bold.text-white')?.textContent?.trim() || 'Oferta';
+            const desc = card.querySelector('p')?.textContent?.trim() || '';
+            const badgeText = card.querySelector('span')?.textContent?.trim() || 'Oferta';
+            const detectedPrice = extractPriceFromText(`${title} ${desc}`);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fp-add-banner-btn mt-2 w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 font-extrabold text-xs transition-all';
             btn.textContent = detectedPrice > 0
                 ? `🛒 Agregar Oferta al Pedido (S/ ${detectedPrice.toFixed(2)})`
                 : '🛒 Agregar Oferta al Pedido';
             btn.onclick = () => {
                 fpCartAdd({
-                    name: banner.title,
-                    detail: banner.badge || 'Novedad / Oferta',
+                    name: title,
+                    detail: badgeText,
                     category: 'Ofertas y Novedades',
                     price: detectedPrice,
                     isQuote: detectedPrice <= 0
@@ -3194,16 +3199,43 @@
             };
             waBtn.parentElement.appendChild(btn);
         });
-    }
 
-    function injectStaticSectionButtons() {
-        // 1. Botón en Cotizador de Peceras a Medida
+        // 3. Ficha Técnica Modal (#modal-prod-lines)
+        const modalLines = document.getElementById('modal-prod-lines');
+        if (modalLines) {
+            const prodTitle = document.getElementById('modal-prod-title')?.textContent?.trim() || 'Producto';
+            const prodCat = document.getElementById('modal-prod-cat')?.textContent?.trim() || 'Catálogo';
+
+            Array.from(modalLines.children).forEach(row => {
+                if (row.querySelector('.fp-modal-add-btn')) return;
+                if (/agotado/i.test(row.textContent)) return;
+
+                const price = extractPriceFromText(row.textContent);
+                const lineName = row.querySelector('strong, .font-bold')?.textContent?.trim() || 'Variedad';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'fp-modal-add-btn ml-2 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 font-extrabold text-xs transition-colors shrink-0';
+                btn.textContent = '+ 🛒 Añadir';
+                btn.onclick = () => {
+                    fpCartAdd({
+                        name: `${prodTitle} — ${lineName}`,
+                        detail: 'Desde Ficha Técnica',
+                        category: prodCat,
+                        price
+                    });
+                };
+                row.appendChild(btn);
+            });
+        }
+
+        // 4. Cotizador de Peceras a Medida
         const tankWaBtn = document.querySelector('button[onclick="sendTankQuoteWA()"]');
         if (tankWaBtn && !document.getElementById('fp-add-custom-tank-btn')) {
             const btn = document.createElement('button');
             btn.id = 'fp-add-custom-tank-btn';
             btn.type = 'button';
-            btn.className = 'w-full py-3 rounded-2xl bg-abyss hover:bg-abyssHover text-cyan-300 border border-cyan-500/45 font-extrabold text-xs sm:text-sm transition-all';
+            btn.className = 'w-full py-3 rounded-2xl bg-abyss hover:bg-abyssHover text-emerald-300 border border-emerald-500/45 font-extrabold text-xs sm:text-sm transition-all';
             btn.textContent = '🛒 Agregar esta Pecera a Medida al Pedido';
             btn.onclick = () => {
                 const L = document.getElementById('tank-length')?.value || 60;
@@ -3212,8 +3244,7 @@
                 const glass = document.getElementById('tank-glass-readonly')?.value || '';
                 const sil = document.getElementById('tank-silicone')?.value || 'transparente';
                 const liters = document.getElementById('quote-liters')?.textContent || '';
-                const rawPrice = document.getElementById('quote-price')?.textContent || '0';
-                const price = parseFloat(rawPrice.replace(/[^\d.]/g, '')) || 0;
+                const price = extractPriceFromText(document.getElementById('quote-price')?.textContent || '0');
 
                 fpCartAdd({
                     name: `Pecera a Medida ${L}×${W}×${H} cm (${liters})`,
@@ -3225,20 +3256,18 @@
             tankWaBtn.parentElement.insertBefore(btn, tankWaBtn.nextSibling);
         }
 
-        // 2. Botones en Urnas Listas en Stock
-        const stockButtons = document.querySelectorAll('#peceras button[onclick*="openDirectWhatsApp"]');
-        stockButtons.forEach(waBtn => {
+        // 5. Urnas Listas en Stock
+        document.querySelectorAll('#peceras button[onclick*="openDirectWhatsApp"]').forEach(waBtn => {
             const box = waBtn.parentElement;
             if (!box || box.querySelector('.fp-add-stock-tank-btn')) return;
             const card = box.parentElement;
             const title = card?.querySelector('.font-bold.text-white')?.textContent?.trim() || 'Urna en Stock';
             const sub = card?.querySelector('.text-xs.text-slate-400')?.textContent?.trim() || '';
-            const priceText = box.querySelector('.font-extrabold.text-emerald-400')?.textContent || '0';
-            const price = parseFloat(priceText.replace(/[^\d.]/g, '')) || 0;
+            const price = extractPriceFromText(box.textContent);
 
             const addBtn = document.createElement('button');
             addBtn.type = 'button';
-            addBtn.className = 'fp-add-stock-tank-btn ml-2 px-2 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss text-[11px] font-extrabold transition-colors';
+            addBtn.className = 'fp-add-stock-tank-btn ml-2 px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 text-xs font-extrabold transition-colors';
             addBtn.textContent = '+ 🛒';
             addBtn.title = 'Agregar urna al pedido';
             addBtn.onclick = () => {
@@ -3252,134 +3281,68 @@
             box.appendChild(addBtn);
         });
 
-        // 3. Botón en Configurador "Arma tu Acuario"
+        // 6. Configurador "Arma tu Acuario"
         const builderWaBtn = document.querySelector('button[onclick="sendBuilderToWhatsApp()"]');
         if (builderWaBtn && !document.getElementById('fp-add-builder-kit-btn')) {
             const btn = document.createElement('button');
             btn.id = 'fp-add-builder-kit-btn';
             btn.type = 'button';
-            btn.className = 'px-4 py-3.5 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss border border-cyan-500/40 font-extrabold text-xs sm:text-sm transition-all';
+            btn.className = 'px-4 py-3.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 font-extrabold text-xs sm:text-sm transition-all';
             btn.textContent = '🛒 Al Carrito';
-            btn.title = 'Agregar todo el kit seleccionado al carrito';
             btn.onclick = () => {
-                if (typeof builderState === 'undefined') return;
-                let addedCount = 0;
                 const liters = document.getElementById('builder-liters')?.textContent || '';
+                const summaryEl = document.getElementById('builder-summary-list');
+                let added = 0;
 
-                if (builderState.mode === 'boss' && typeof BOSS_RULES !== 'undefined') {
-                    const rule = BOSS_RULES[builderState.bossId];
-                    const count = parseInt(document.getElementById('builder-boss-structure')?.value || '1', 10);
-                    if (rule) {
-                        fpCartAdd({
-                            name: `${rule.name} (Protagonista)`,
-                            detail: `Proyecto ${liters}`,
-                            category: 'Arma tu Acuario',
-                            price: rule.price,
-                            qty: count
-                        });
-                        addedCount++;
-                    }
-                }
-
-                if (typeof COMPANIONS_CATALOG !== 'undefined') {
-                    COMPANIONS_CATALOG.forEach(c => {
-                        const qty = builderState.companions[c.id] || 0;
-                        if (qty > 0) {
+                if (summaryEl) {
+                    Array.from(summaryEl.children).forEach(row => {
+                        const txt = row.textContent.trim();
+                        const price = extractPriceFromText(txt);
+                        if (price <= 0) return;
+                        const cleanName = txt.replace(/s\/\s*\d+(?:[.,]\d{1,2})?/gi, '').replace(/\s+/g, ' ').trim();
+                        if (cleanName) {
                             fpCartAdd({
-                                name: c.name,
-                                detail: `Proyecto ${liters}`,
+                                name: cleanName,
+                                detail: liters ? `Proyecto ${liters}` : 'Kit Arma tu Acuario',
                                 category: 'Arma tu Acuario',
-                                price: c.price,
-                                qty
-                            });
-                            addedCount++;
-                        }
-                    });
-                }
-
-                if (typeof EXTRAS_CATALOG !== 'undefined') {
-                    EXTRAS_CATALOG.forEach(e => {
-                        if (builderState.extras[e.id]) {
-                            fpCartAdd({
-                                name: e.name,
-                                detail: `Proyecto ${liters}`,
-                                category: 'Arma tu Acuario',
-                                price: e.price,
+                                price,
                                 qty: 1
                             });
-                            addedCount++;
+                            added++;
                         }
                     });
                 }
 
-                if (addedCount === 0 && typeof showToast === 'function') {
-                    showToast('⚠️ Selecciona al menos un pez o planta en el configurador.', 'error');
+                if (added === 0 && typeof showToast === 'function') {
+                    showToast('⚠️ Selecciona al menos un pez o planta en el armador.', 'error');
                 }
             };
             builderWaBtn.parentElement.insertBefore(btn, builderWaBtn);
         }
     }
 
-    // Envolver funciones de renderizado de forma segura
-    if (typeof window.renderCatalog === 'function') {
-        const origRenderCatalog = window.renderCatalog;
-        window.renderCatalog = function(...args) {
-            origRenderCatalog.apply(this, args);
-            try { injectCatalogCartButtons(); } catch (e) {}
-        };
-    }
+    // Ejecutar al iniciar y observar cualquier cambio en el DOM (Firebase, filtros, modales)
+    let injectTimer = null;
+    const observer = new MutationObserver(() => {
+        clearTimeout(injectTimer);
+        injectTimer = setTimeout(injectAllButtons, 80);
+    });
 
-    if (typeof window.renderBanners === 'function') {
-        const origRenderBanners = window.renderBanners;
-        window.renderBanners = function(...args) {
-            origRenderBanners.apply(this, args);
-            try { injectBannerCartButtons(); } catch (e) {}
-        };
-    }
-
-    if (typeof window.openProductModal === 'function') {
-        const origOpenModal = window.openProductModal;
-        window.openProductModal = function(prodId, ...args) {
-            origOpenModal.apply(this, [prodId, ...args]);
-            try {
-                const prod = (window.appData?.products || []).find(p => p.id === prodId);
-                const linesContainer = document.getElementById('modal-prod-lines');
-                if (!prod || !linesContainer) return;
-                Array.from(linesContainer.children).forEach((row, idx) => {
-                    const line = (prod.lines || [])[idx];
-                    if (!line || line.status === 'Agotado' || row.querySelector('.fp-modal-add-btn')) return;
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'fp-modal-add-btn ml-2 px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-abyss font-extrabold text-xs transition-colors';
-                    btn.textContent = '+ 🛒';
-                    btn.onclick = () => fpCartAdd({
-                        name: `${prod.name} — ${line.name}`,
-                        detail: line.location,
-                        category: prod.category,
-                        price: Number(line.price) || 0
-                    });
-                    row.appendChild(btn);
-                });
-            } catch (e) {}
-        };
-    }
-
-    function bootCartModule() {
+    function startCartModule() {
         updateCartUI();
-        injectStaticSectionButtons();
-        injectCatalogCartButtons();
-        injectBannerCartButtons();
+        injectAllButtons();
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     if (document.readyState === 'loading') {
-        window.addEventListener('DOMContentLoaded', bootCartModule);
+        window.addEventListener('DOMContentLoaded', startCartModule);
     } else {
-        bootCartModule();
+        startCartModule();
     }
 })();
 </script>
 <!-- =========================================================================
-     FIN MÓDULO CARRITO DE PEDIDOS AISLADO
+     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v2
 ========================================================================== -->
 </body>
 </html>
