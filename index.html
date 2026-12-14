@@ -3506,5 +3506,30 @@
 <!-- =========================================================================
      FIN MÓDULO CARRITO DE PEDIDOS AISLADO v5
 ========================================================================== -->
+    <script>
+(function() {
+    function limpiarCorreoPanel() {
+        document.querySelectorAll('input[type="email"], input[type="text"]').forEach(inp => {
+            if (inp.dataset.fpCleaned) return;
+            const tieneCorreo = (inp.value && inp.value.includes('@')) || (inp.placeholder && inp.placeholder.includes('@'));
+            if (!tieneCorreo && inp.type !== 'email') return;
+
+            inp.dataset.fpCleaned = '1';
+            inp.removeAttribute('value');
+            inp.value = '';
+            inp.placeholder = 'xxx@gmail.com';
+            inp.setAttribute('autocomplete', 'off');
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', limpiarCorreoPanel);
+    setTimeout(limpiarCorreoPanel, 400);
+    document.addEventListener('click', (e) => {
+        if (e.target && /dueño/i.test(e.target.textContent || '')) {
+            setTimeout(limpiarCorreoPanel, 60);
+        }
+    });
+})();
+</script>
 </body>
 </html>
