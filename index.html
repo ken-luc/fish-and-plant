@@ -2873,7 +2873,7 @@
         };
     </script>
 <!-- =========================================================================
-     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v3 (NOMBRES EXACTOS + TAMAÑO)
+     INICIO MÓDULO CARRITO DE PEDIDOS AISLADO v4 (FIX ARMA TU ACUARIO)
 ========================================================================== -->
 <style>
     #toast-container {
@@ -2945,8 +2945,8 @@
 
 <script>
 (function() {
-    if (window.__fpCartModuleV3) return;
-    window.__fpCartModuleV3 = true;
+    if (window.__fpCartModuleV4) return;
+    window.__fpCartModuleV4 = true;
 
     const CART_STORAGE_KEY = 'fish_and_plant_cart_v1';
     const esc = (s) => String(s ?? '')
@@ -2992,7 +2992,7 @@
         return `${prodTitle} — ${lineName}`;
     }
 
-    window.fpCartAdd = function(item) {
+    window.fpCartAdd = function(item, silentToast) {
         const key = `${item.category}::${item.name}::${item.detail || ''}`;
         const existing = fpCart.find(x => x.key === key);
         const qtyToAdd = Math.max(1, parseInt(item.qty || 1, 10));
@@ -3011,7 +3011,7 @@
             });
         }
         saveCart();
-        if (typeof showToast === 'function') {
+        if (!silentToast && typeof showToast === 'function') {
             showToast(`🛒 Agregado: ${item.name}`, 'success');
         }
     };
@@ -3137,15 +3137,11 @@
         }
     };
 
-    // =========================================================================
-    // DETECTOR DE TARJETA COMPLETA DEL CATÁLOGO
-    // =========================================================================
     function findCatalogCard(accBody) {
         let el = accBody.parentElement;
         while (el && el !== document.body) {
             const fichaBtns = Array.from(el.querySelectorAll('button')).filter(b => /ficha/i.test(b.textContent));
             if (fichaBtns.length === 1) {
-                // Subir un nivel más si la imagen y la etiqueta de categoría están en el contenedor hermano superior
                 if (el.querySelectorAll('img').length === 0 && el.parentElement && el.parentElement.querySelectorAll('img').length === 1) {
                     return el.parentElement;
                 }
@@ -3189,9 +3185,6 @@
         return { prodTitle, catText };
     }
 
-    // =========================================================================
-    // INYECCIÓN AUTOMÁTICA SOBRE EL DOM
-    // =========================================================================
     function injectAllButtons() {
         // 1. Filas dentro de cada tarjeta del Catálogo
         document.querySelectorAll('[id^="acc-body-"] > div').forEach(row => {
@@ -3259,7 +3252,7 @@
             waBtn.parentElement.appendChild(btn);
         });
 
-        // 3. Ficha Técnica Modal (#modal-prod-lines)
+        // 3. Ficha Técnica Modal
         const modalLines = document.getElementById('modal-prod-lines');
         if (modalLines) {
             const prodTitle = document.getElementById('modal-prod-title')?.textContent?.trim() || 'Producto';
@@ -3340,43 +3333,75 @@
             box.appendChild(addBtn);
         });
 
-        // 6. Configurador "Arma tu Acuario"
+        // 6. Configurador "Arma tu Acuario" (lee directo de DETALLE SELECCIONADO)
         const builderWaBtn = document.querySelector('button[onclick="sendBuilderToWhatsApp()"]');
         if (builderWaBtn && !document.getElementById('fp-add-builder-kit-btn')) {
+            const bottomRow = builderWaBtn.parentElement;
+            const summaryPanel = bottomRow?.parentElement || bottomRow;
+
             const btn = document.createElement('button');
             btn.id = 'fp-add-builder-kit-btn';
             btn.type = 'button';
-            btn.className = 'px-4 py-3.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-abyss border border-emerald-500/40 font-extrabold text-xs sm:text-sm transition-all';
-            btn.textContent = '🛒 Al Carrito';
+            btn.className = 'mt-2.5 w-full py-3 rounded-2xl bg-abyss hover:bg-abyssHover text-emerald-300 border border-emerald-500/45 font-extrabold text-xs sm:text-sm transition-all';
+            btn.textContent = '🛒 Agregar Todo el Kit al Carrito';
             btn.onclick = () => {
-                const liters = document.getElementById('builder-liters')?.textContent || '';
-                const summaryEl = document.getElementById('builder-summary-list');
-                let added = 0;
+                let addedCount = 0;
 
-                if (summaryEl) {
-                    Array.from(summaryEl.children).forEach(row => {
-                        const txt = row.textContent.trim();
-                        const price = extractPriceFromText(txt);
-                        if (price <= 0) return;
-                        const cleanName = txt.replace(/s\/\s*\d+(?:[.,]\d{1,2})?/gi, '').replace(/\s+/g, ' ').trim();
-                        if (cleanName) {
+                // Detectar litraje sugerido del panel
+                let litersDetail = 'Kit Arma tu Acuario';
+                const urnaLabel = Array.from(summaryPanel.querySelectorAll('*')).find(
+                    el => el.children.length === 0 && /urna mínima sugerida/i.test(el.textContent)
+                );
+                if (urnaLabel && urnaLabel.nextElementSibling) {
+                    const lText = urnaLabel.nextElementSibling.textContent.trim();
+                    if (lText) litersDetail = `Proyecto ${lText}`;
+                }
+
+                // Ubicar el listado justo debajo de "DETALLE SELECCIONADO:"
+                const detailHeader = Array.from(summaryPanel.querySelectorAll('*')).find(
+                    el => el.children.length === 0 && /detalle seleccionado/i.test(el.textContent)
+                );
+                const listContainer = detailHeader?.nextElementSibling;
+
+                if (listContainer) {
+                    Array.from(listContainer.children).forEach(row => {
+                        const fullText = row.textContent.trim();
+                        const rowPrice = extractPriceFromText(fullText);
+                        if (rowPrice <= 0) return;
+
+                        let rawName = fullText.replace(/s\/\s*\d+(?:[.,]\d{1,2})?/gi, '').trim();
+                        const qtyMatch = rawName.match(/\(x(\d+)\)\s*$/i);
+                        const qty = qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1;
+
+                        rawName = rawName
+                            .replace(/\(x\d+\)\s*$/i, '')
+                            .replace(/^[^\w\sÁÉÍÓÚÑáéíóúñ]+/u, '')
+                            .trim();
+
+                        if (rawName) {
+                            const unitPrice = Math.round((rowPrice / qty) * 100) / 100;
                             fpCartAdd({
-                                name: cleanName,
-                                detail: liters ? `Proyecto ${liters}` : 'Kit Arma tu Acuario',
+                                name: rawName,
+                                detail: litersDetail,
                                 category: 'Arma tu Acuario',
-                                price,
-                                qty: 1
-                            });
-                            added++;
+                                price: unitPrice,
+                                qty
+                            }, true);
+                            addedCount++;
                         }
                     });
                 }
 
-                if (added === 0 && typeof showToast === 'function') {
+                if (addedCount > 0) {
+                    if (typeof showToast === 'function') {
+                        showToast(`🛒 Kit agregado al carrito (${addedCount} ítems)`, 'success');
+                    }
+                } else if (typeof showToast === 'function') {
                     showToast('⚠️ Selecciona al menos un pez o planta en el armador.', 'error');
                 }
             };
-            builderWaBtn.parentElement.insertBefore(btn, builderWaBtn);
+
+            summaryPanel.insertBefore(btn, bottomRow.nextSibling);
         }
     }
 
@@ -3400,7 +3425,7 @@
 })();
 </script>
 <!-- =========================================================================
-     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v3
+     FIN MÓDULO CARRITO DE PEDIDOS AISLADO v4
 ========================================================================== -->
 </body>
 </html>
